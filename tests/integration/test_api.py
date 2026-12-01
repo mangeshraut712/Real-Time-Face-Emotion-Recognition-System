@@ -86,6 +86,30 @@ class TestAPI:
         assert response.status_code == 400
         assert "error" in response.get_json()
 
+    def test_start_rejects_malformed_json_without_touching_the_stream(self, client, monkeypatch):
+        """Malformed JSON must 400, not stop the running stream and open camera 0."""
+        import src.web.app as web_app
+
+        class RunningStream:
+            stopped = False
+
+            def stop(self):
+                self.stopped = True
+
+        running = RunningStream()
+        created = []
+        monkeypatch.setattr(web_app, "video_stream", running)
+        monkeypatch.setattr(web_app, "VideoStream", lambda index: created.append(index))
+
+        response = client.post(
+            "/api/start", data='{"camera_index":', content_type="application/json"
+        )
+
+        assert response.status_code == 400
+        assert "error" in response.get_json()
+        assert running.stopped is False
+        assert created == []
+
     def test_start_accepts_integer_camera_index(self, client, monkeypatch):
         import src.web.app as web_app
 

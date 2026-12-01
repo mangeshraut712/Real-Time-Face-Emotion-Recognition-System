@@ -24,6 +24,7 @@ from typing import TYPE_CHECKING
 
 import cv2
 from flask import Flask, Response, jsonify, render_template, request, send_from_directory
+from werkzeug.exceptions import BadRequest
 
 from src.core.emotion_detector import EmotionDetector
 from src.core.face_detector import FaceDetector
@@ -286,7 +287,14 @@ def create_app() -> Flask:
         """Start the video stream."""
         global video_stream
 
-        payload = request.get_json(silent=True)
+        payload = None
+        if request.is_json:
+            # A malformed body must be rejected before the running stream is touched,
+            # not silently treated as "no body" and restarted on camera 0.
+            try:
+                payload = request.get_json()
+            except BadRequest:
+                return jsonify({"error": "Malformed JSON body"}), 400
         if payload is not None and not isinstance(payload, dict):
             return jsonify({"error": "JSON body must be an object"}), 400
         camera_index = payload.get("camera_index", 0) if payload else 0
