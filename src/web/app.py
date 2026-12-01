@@ -286,7 +286,14 @@ def create_app() -> Flask:
         """Start the video stream."""
         global video_stream
 
-        camera_index = request.json.get("camera_index", 0) if request.json else 0
+        payload = request.get_json(silent=True)
+        if payload is not None and not isinstance(payload, dict):
+            return jsonify({"error": "JSON body must be an object"}), 400
+        camera_index = payload.get("camera_index", 0) if payload else 0
+        # cv2.VideoCapture also takes file paths and stream URLs, so only a plain
+        # device index is accepted from the request body.
+        if isinstance(camera_index, bool) or not isinstance(camera_index, int) or camera_index < 0:
+            return jsonify({"error": "camera_index must be a non-negative integer"}), 400
 
         try:
             if video_stream is not None:

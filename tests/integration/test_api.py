@@ -49,6 +49,67 @@ class TestAPI:
         data = response.get_json()
         assert "status" in data or "error" in data
 
+    @pytest.mark.parametrize("bad", ["/etc/passwd", "rtsp://10.0.0.5/x", -1, 1.5, True, None])
+    def test_start_rejects_non_integer_camera_index(self, client, monkeypatch, bad):
+        """camera_index goes to cv2.VideoCapture, which opens paths and URLs too."""
+        import src.web.app as web_app
+
+        created = []
+
+        class FakeStream:
+            def __init__(self, camera_index=0):
+                created.append(camera_index)
+                self.running = False
+
+            def start(self):
+                self.running = True
+
+            def stop(self):
+                self.running = False
+
+        monkeypatch.setattr(web_app, "VideoStream", FakeStream)
+        monkeypatch.setattr(web_app, "video_stream", None)
+
+        response = client.post("/api/start", json={"camera_index": bad})
+
+        assert response.status_code == 400
+        assert "error" in response.get_json()
+        assert created == []
+
+    def test_start_rejects_non_object_json(self, client, monkeypatch):
+        """A JSON list used to raise AttributeError and return an HTML 500."""
+        import src.web.app as web_app
+
+        monkeypatch.setattr(web_app, "video_stream", None)
+        response = client.post("/api/start", json=[1])
+
+        assert response.status_code == 400
+        assert "error" in response.get_json()
+
+    def test_start_accepts_integer_camera_index(self, client, monkeypatch):
+        import src.web.app as web_app
+
+        created = []
+
+        class FakeStream:
+            def __init__(self, camera_index=0):
+                created.append(camera_index)
+                self.running = False
+
+            def start(self):
+                self.running = True
+
+            def stop(self):
+                self.running = False
+
+        monkeypatch.setattr(web_app, "VideoStream", FakeStream)
+        monkeypatch.setattr(web_app, "video_stream", None)
+
+        response = client.post("/api/start", json={"camera_index": 2})
+
+        assert response.status_code == 200
+        assert created == [2]
+
     def test_stop_stream_endpoint(self, client):
         """Test stop stream endpoint."""
         response = client.post("/api/stop")
