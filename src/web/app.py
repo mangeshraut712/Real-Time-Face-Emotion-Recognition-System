@@ -74,45 +74,60 @@ class VideoStream:
 
     def _capture_loop(self):
         """Capture and process frames."""
-        while self.running:
-            if self.capture is None:
-                break
+        capture = None
+        try:
+            while self.running:
+                capture = self.capture
+                if capture is None:
+                    break
 
-            ret, frame = self.capture.read()
-            if not ret:
-                continue
+                ret, frame = capture.read()
+                if not ret:
+                    # Do not spin a core on a camera that is failing to deliver frames
+                    time.sleep(0.05)
+                    continue
 
-            # Resize for performance
-            frame = cv2.resize(frame, (640, 480))
+                # Resize for performance
+                frame = cv2.resize(frame, (640, 480))
 
-            # Detect
-            faces = self.face_detector.detect(frame)
-            results = []
+                # Detect
+                faces = self.face_detector.detect(frame)
+                results = []
 
-            if faces:
-                results = self.emotion_detector.detect_emotions(frame, faces)
+                if faces:
+                    results = self.emotion_detector.detect_emotions(frame, faces)
 
-                # Draw results on the frame for the video feed
-                # Note: The frontend also receives raw data, but this provides a visual debugging feed
-                for result in results:
-                    face = result.face
-                    color = result.color
+                    # Draw results on the frame for the video feed
+                    # Note: The frontend also receives raw data, but this provides a visual debugging feed
+                    for result in results:
+                        face = result.face
+                        color = result.color
 
-                    # Modern rounded rectangle for face
-                    # (Simple cv2 doesn't support rounded, but we can keep it clean)
-                    cv2.rectangle(
-                        frame,
-                        (face.x, face.y),
-                        (face.x + face.width, face.y + face.height),
-                        color,
-                        2,
-                    )
+                        # Modern rounded rectangle for face
+                        # (Simple cv2 doesn't support rounded, but we can keep it clean)
+                        cv2.rectangle(
+                            frame,
+                            (face.x, face.y),
+                            (face.x + face.width, face.y + face.height),
+                            color,
+                            2,
+                        )
 
-            with self.lock:
-                self.frame = frame
-                self.results = results
+                with self.lock:
+                    self.frame = frame
+                    self.results = results
 
-            time.sleep(0.01)  # ~100 FPS max limit
+                time.sleep(0.01)  # ~100 FPS max limit
+        except Exception:
+            # A dead capture thread must not leave the stream reporting itself as running
+            logger.exception("Video capture loop stopped after an error")
+            # Only for the capture this thread was reading: a restart may already own `running`
+            if capture is not None and self.capture is capture:
+                self.running = False
+                # start() reopens the camera when not running, so do not leak this handle
+                with contextlib.suppress(Exception):
+                    capture.release()
+                self.capture = None
 
     def get_frame(self) -> bytes | None:
         """Get the current frame as JPEG bytes."""
