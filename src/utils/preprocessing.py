@@ -94,7 +94,10 @@ def load_fer2013(
 
         # Resize if needed
         if image_size != original_size:
-            face = cv2.resize(face.astype("uint8"), image_size).astype(np.float32)
+            # cv2.resize takes (width, height); image_size is (height, width)
+            face = cv2.resize(face.astype("uint8"), (image_size[1], image_size[0])).astype(
+                np.float32
+            )
 
         faces[i] = face
 
@@ -183,10 +186,13 @@ def normalize_face(
         if face.shape[2] == 1:
             face = face.squeeze(axis=-1)
         else:
+            # cvtColor rejects float64; float32 is accepted and keeps the value range
+            if face.dtype == np.float64:
+                face = face.astype(np.float32)
             face = cv2.cvtColor(face, cv2.COLOR_BGR2GRAY)
 
-    # Resize
-    face = cv2.resize(face, target_size)
+    # Resize: cv2.resize takes (width, height); target_size is (height, width)
+    face = cv2.resize(face, (target_size[1], target_size[0]))
 
     # Scale floating-point inputs in [0, 1] (or [-1, 1]) to 0-255 uint8 range for equalization
     if np.issubdtype(face.dtype, np.floating):
