@@ -124,6 +124,10 @@ class VideoStream:
             # Only for the capture this thread was reading: a restart may already own `running`
             if capture is not None and self.capture is capture:
                 self.running = False
+                # start() reopens the camera when not running, so do not leak this handle
+                with contextlib.suppress(Exception):
+                    capture.release()
+                self.capture = None
 
     def get_frame(self) -> bytes | None:
         """Get the current frame as JPEG bytes."""

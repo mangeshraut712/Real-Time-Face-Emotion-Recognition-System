@@ -56,11 +56,17 @@ def test_error_in_capture_loop_clears_running(app_module):
         def read(self):
             raise RuntimeError("camera unplugged")
 
-    stream.capture = BrokenCamera()
+    camera = BrokenCamera()
+    camera.released = False
+    camera.release = lambda: setattr(camera, "released", True)
+    stream.capture = camera
     stream.running = True
     stream._capture_loop()
 
     assert stream.running is False
+    # start() opens a new camera when not running: the failed handle must not leak
+    assert camera.released is True
+    assert stream.capture is None
 
 
 def test_stopped_stream_does_not_raise_when_capture_goes_away(app_module):
