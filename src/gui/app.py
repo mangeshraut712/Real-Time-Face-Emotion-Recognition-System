@@ -743,7 +743,11 @@ class EmotionApp:
                 frame = self.emotion_detector.draw_results(frame, results)
 
             # Save screenshot
-            output_path = capture_screenshot(frame)
+            try:
+                output_path = capture_screenshot(frame)
+            except OSError as exc:
+                self.status_label.config(text=f"Screenshot failed: {exc}")
+                return
             self.status_label.config(text=f"Screenshot saved: {output_path.name}")
 
     def on_closing(self):
