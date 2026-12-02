@@ -80,7 +80,19 @@ class VideoCapture:
         self._cap = cv2.VideoCapture(self.source)
 
         if not self._cap.isOpened():
+            self._cap.release()
+            self._cap = None
             raise RuntimeError(f"Failed to open video source: {self.source}")
+
+        # A restart must not serve frames or fps statistics from the previous session
+        with self._lock:
+            self._last_frame = None
+            self._frame_count = 0
+        while True:
+            try:
+                self._frame_queue.get_nowait()
+            except Empty:
+                break
 
         # Set properties
         self._cap.set(cv2.CAP_PROP_FRAME_WIDTH, self.width)
@@ -313,11 +325,17 @@ def capture_screenshot(
     """
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    # Microseconds keep two captures in the same second from overwriting each other
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
     filename = f"{prefix}_{timestamp}.png"
     output_path = output_dir / filename
 
-    cv2.imwrite(str(output_path), frame)
+    try:
+        written = cv2.imwrite(str(output_path), frame)
+    except cv2.error as exc:  # e.g. an empty frame
+        raise OSError(f"Could not write screenshot to {output_path}: {exc}") from exc
+    if not written:
+        raise OSError(f"Could not write screenshot to {output_path}")
     logger.info(f"Screenshot saved: {output_path}")
 
     return output_path
