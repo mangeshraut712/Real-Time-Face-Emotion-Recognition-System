@@ -25,8 +25,7 @@ def app_module(monkeypatch):
     monkeypatch.setitem(sys.modules, "src.core.face_detector", face)
     for name in ("src", "src.web", "src.web.app"):
         monkeypatch.delitem(sys.modules, name, raising=False)
-    module = importlib.import_module("src.web.app")
-    return module
+    return importlib.import_module("src.web.app")
 
 
 def test_failed_reads_back_off_instead_of_spinning(app_module, monkeypatch):
