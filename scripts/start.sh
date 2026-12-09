@@ -14,7 +14,10 @@ fi
 # Build Frontend
 echo "🏗️  Building Frontend..."
 cd src/web/frontend
-npm install
+if ! npm install; then
+    echo "❌ Frontend dependency installation failed." >&2
+    exit 1
+fi
 npm run build
 if [ $? -ne 0 ]; then
     echo "❌ Frontend build failed."
