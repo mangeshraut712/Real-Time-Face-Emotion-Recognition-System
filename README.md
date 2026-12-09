@@ -31,7 +31,7 @@ Framed captures of the live app (current UI). Idle dashboard only — no camera 
 
 <img src="docs/screenshots/02-theme.webp" alt="Emotion AI dashboard in light theme with the same idle layout" width="720" />
 
-<img src="docs/screenshots/03-shortcuts.webp" alt="Keyboard shortcuts toast listing camera, sound, export, and clear" width="720" />
+<img src="docs/screenshots/03-shortcuts.webp" alt="An earlier version of the dashboard keyboard shortcuts help" width="720" />
 
 <img src="docs/screenshots/04-recording.webp" alt="Session recording armed from the header before camera start" width="720" />
 
@@ -56,7 +56,7 @@ Framed captures of the live app (current UI). Idle dashboard only — no camera 
 ### Utilities
 - **Session Recording**: Capture emotion data sessions for analysis.
 - **Export Data**: Download session history as **JSON** or **CSV** for external processing.
-- **Keyboard Shortcuts**: Power-user controls for camera, sound, and export.
+- **Keyboard Shortcuts**: Controls for camera, sound, fullscreen, and clearing history.
 - **Audio Feedback**: Context-aware sound effects for interactions.
 
 ---
@@ -132,8 +132,9 @@ Framed captures of the live app (current UI). Idle dashboard only — no camera 
 | `Ctrl + C` | Toggle Camera On/Off |
 | `Ctrl + S` | Toggle Sound Feedback |
 | `Ctrl + F` | Toggle Fullscreen |
-| `Ctrl + E` | Export Session Data (JSON) |
 | `Ctrl + X` | Clear Session History |
+
+Use **Export Session** in the dashboard header to download JSON.
 
 ---
 
