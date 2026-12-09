@@ -74,7 +74,6 @@ const getEmotionIcon = (emotion: string) => EMOTION_EMOJIS[emotion] || '😐'
 const SHORTCUTS = {
     toggleCamera: 'c',
     toggleFullscreen: 'f',
-    exportSession: 'e',
     toggleSound: 's',
     clearHistory: 'x'
 }

@@ -137,7 +137,7 @@ export function Header() {
                             variant="ghost"
                             size="icon"
                             title="Keyboard Shortcuts"
-                            onClick={() => toast.info('Shortcuts', { description: 'Ctrl+C: Camera | Ctrl+S: Sound | Ctrl+E: Export | Ctrl+X: Clear' })}
+                            onClick={() => toast.info('Shortcuts', { description: 'Ctrl+C: Camera | Ctrl+S: Sound | Ctrl+F: Fullscreen | Ctrl+X: Clear' })}
                             className="hidden md:inline-flex"
                         >
                             <Keyboard className="h-4 w-4" />
