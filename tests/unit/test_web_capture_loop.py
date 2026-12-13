@@ -76,3 +76,39 @@ def test_stopped_stream_does_not_raise_when_capture_goes_away(app_module):
     stream._capture_loop()
 
     assert stream.running is True  # nothing to clear: stop() owns this state
+
+
+def test_failed_camera_is_detached_before_release(app_module):
+    stream = app_module.VideoStream(0)
+    replacement = object()
+    releases = []
+
+    class BrokenCamera:
+        def read(self):
+            raise RuntimeError("camera unplugged")
+
+        def release(self):
+            releases.append(self)
+            if len(releases) == 1:
+                stream.stop()
+                stream.capture = replacement
+                stream.running = True
+
+    camera = BrokenCamera()
+    stream.capture = camera
+    stream.running = True
+    stream._capture_loop()
+
+    assert releases == [camera]
+    assert stream.capture is replacement
+    assert stream.running
+
+
+def test_old_worker_cannot_read_replacement_camera(app_module):
+    stream = app_module.VideoStream(0)
+    replacement = object()
+    stream.capture = replacement
+    stream.running = True
+    stream._capture_loop(object())
+    assert stream.capture is replacement
+    assert stream.running

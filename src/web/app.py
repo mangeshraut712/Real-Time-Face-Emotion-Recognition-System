@@ -53,33 +53,36 @@ class VideoStream:
 
     def start(self):
         """Start the video stream."""
-        if self.running:
-            return
+        with self.lock:
+            if self.running:
+                return
 
-        self.capture = cv2.VideoCapture(self.camera_index)
-        if not self.capture.isOpened():
-            raise RuntimeError(f"Cannot open camera {self.camera_index}")
+            self.capture = cv2.VideoCapture(self.camera_index)
+            if not self.capture.isOpened():
+                raise RuntimeError(f"Cannot open camera {self.camera_index}")
 
-        # Initialize detectors
-        self.face_detector = FaceDetector()
-        self.emotion_detector = EmotionDetector()
-
-        self.running = True
+            self.face_detector = FaceDetector()
+            self.emotion_detector = EmotionDetector()
+            self.running = True
+            capture = self.capture
 
         # Start capture thread
-        thread = threading.Thread(target=self._capture_loop, daemon=True)
+        thread = threading.Thread(target=self._capture_loop, args=(capture,), daemon=True)
         thread.start()
 
         logger.info("Video stream started")
 
-    def _capture_loop(self):
-        """Capture and process frames."""
-        capture = None
+    def _capture_loop(self, capture=None):
+        """Capture and process frames for one camera generation."""
+        if capture is None:
+            capture = self.capture
         try:
-            while self.running:
-                capture = self.capture
-                if capture is None:
-                    break
+            while capture is not None:
+                with self.lock:
+                    if not self.running or self.capture is not capture:
+                        return
+                    face_detector = self.face_detector
+                    emotion_detector = self.emotion_detector
 
                 ret, frame = capture.read()
                 if not ret:
@@ -91,11 +94,11 @@ class VideoStream:
                 frame = cv2.resize(frame, (640, 480))
 
                 # Detect
-                faces = self.face_detector.detect(frame)
+                faces = face_detector.detect(frame) if face_detector is not None else []
                 results = []
 
-                if faces:
-                    results = self.emotion_detector.detect_emotions(frame, faces)
+                if faces and emotion_detector is not None:
+                    results = emotion_detector.detect_emotions(frame, faces)
 
                     # Draw results on the frame for the video feed
                     # Note: The frontend also receives raw data, but this provides a visual debugging feed
@@ -114,6 +117,8 @@ class VideoStream:
                         )
 
                 with self.lock:
+                    if self.capture is not capture:
+                        return
                     self.frame = frame
                     self.results = results
 
@@ -121,13 +126,13 @@ class VideoStream:
         except Exception:
             # A dead capture thread must not leave the stream reporting itself as running
             logger.exception("Video capture loop stopped after an error")
-            # Only for the capture this thread was reading: a restart may already own `running`
-            if capture is not None and self.capture is capture:
+            with self.lock:
+                if self.capture is not capture:
+                    return
                 self.running = False
-                # start() reopens the camera when not running, so do not leak this handle
-                with contextlib.suppress(Exception):
-                    capture.release()
                 self.capture = None
+            with contextlib.suppress(Exception):
+                capture.release()
 
     def get_frame(self) -> bytes | None:
         """Get the current frame as JPEG bytes."""
@@ -149,25 +154,19 @@ class VideoStream:
 
     def stop(self):
         """Stop the video stream."""
-        self.running = False
-
-        if self.capture is not None:
-            self.capture.release()
-            self.capture = None
-
-        # Clear buffers so UI doesn't show stale data
         with self.lock:
+            self.running = False
+            capture, self.capture = self.capture, None
             self.frame = None
             self.results = []
-
-        # Release detector resources
-        if self.face_detector is not None:
-            with contextlib.suppress(Exception):
-                self.face_detector.close()
-            self.face_detector = None
-
-        if self.emotion_detector is not None:
+            face_detector, self.face_detector = self.face_detector, None
             self.emotion_detector = None
+
+        if capture is not None:
+            capture.release()
+        if face_detector is not None:
+            with contextlib.suppress(Exception):
+                face_detector.close()
 
         logger.info("Video stream stopped")
 
