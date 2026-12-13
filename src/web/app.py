@@ -126,13 +126,7 @@ class VideoStream:
         except Exception:
             # A dead capture thread must not leave the stream reporting itself as running
             logger.exception("Video capture loop stopped after an error")
-            with self.lock:
-                if self.capture is not capture:
-                    return
-                self.running = False
-                self.capture = None
-            with contextlib.suppress(Exception):
-                capture.release()
+            self._release_stream(capture)
 
     def get_frame(self) -> bytes | None:
         """Get the current frame as JPEG bytes."""
@@ -154,21 +148,30 @@ class VideoStream:
 
     def stop(self):
         """Stop the video stream."""
+        self._release_stream()
+        logger.info("Video stream stopped")
+
+    def _release_stream(self, expected_capture=None):
+        """Detach one generation under lock, then release its resources outside the lock."""
         with self.lock:
+            if expected_capture is not None and self.capture is not expected_capture:
+                return
             self.running = False
             capture, self.capture = self.capture, None
             self.frame = None
             self.results = []
-            face_detector, self.face_detector = self.face_detector, None
+            detectors = (self.face_detector, self.emotion_detector)
+            self.face_detector = None
             self.emotion_detector = None
 
         if capture is not None:
-            capture.release()
-        if face_detector is not None:
             with contextlib.suppress(Exception):
-                face_detector.close()
-
-        logger.info("Video stream stopped")
+                capture.release()
+        for detector in detectors:
+            close = getattr(detector, "close", None)
+            if callable(close):
+                with contextlib.suppress(Exception):
+                    close()
 
 
 # Global video stream instance

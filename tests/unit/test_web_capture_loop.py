@@ -112,3 +112,60 @@ def test_old_worker_cannot_read_replacement_camera(app_module):
     stream._capture_loop(object())
     assert stream.capture is replacement
     assert stream.running
+
+
+def test_failed_worker_releases_only_its_own_detectors(app_module):
+    stream = app_module.VideoStream()
+    closed = []
+    replacement = object()
+
+    class Detector:
+        def close(self):
+            closed.append(self)
+            if self is face:
+                raise RuntimeError("failed to close detector")
+
+    class Camera:
+        def read(self):
+            raise RuntimeError("disconnected")
+
+        def release(self):
+            stream.capture = replacement
+            stream.face_detector = replacement
+            stream.emotion_detector = replacement
+            stream.running = True
+
+    face = Detector()
+    emotion = Detector()
+    stream.running = True
+    stream.capture = Camera()
+    stream.face_detector = face
+    stream.emotion_detector = emotion
+    stream._capture_loop()
+
+    assert closed == [face, emotion]
+    assert stream.capture is replacement
+    assert stream.face_detector is replacement
+    assert stream.emotion_detector is replacement
+    assert stream.running
+
+
+def test_failed_capture_clears_detectors_without_close(app_module):
+    stream = app_module.VideoStream()
+
+    class Camera:
+        def read(self):
+            raise RuntimeError("disconnected")
+
+        def release(self):
+            raise RuntimeError("already disconnected")
+
+    stream.running = True
+    stream.capture = Camera()
+    stream.face_detector = object()
+    stream.emotion_detector = object()
+    stream._capture_loop()
+    assert stream.face_detector is None
+    assert stream.emotion_detector is None
+    assert stream.capture is None
+    assert not stream.running
