@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import shutil
+
 # Runs only the repository launcher with synthetic fixture commands.
 import subprocess  # nosec B404
 from pathlib import Path
