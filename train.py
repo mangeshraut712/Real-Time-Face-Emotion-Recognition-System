@@ -150,9 +150,9 @@ Examples:
 
     parser.add_argument(
         "--gpu",
-        action="store_true",
+        action=argparse.BooleanOptionalAction,
         default=True,
-        help="Use GPU if available (default: True)",
+        help="Use GPU if available (default: on; pass --no-gpu to train on CPU)",
     )
 
     return parser.parse_args()

@@ -84,3 +84,24 @@ def test_normalize_face_single_channel_dim():
     face_single_ch = np.random.randint(0, 255, (80, 80, 1), dtype=np.uint8)
     out = normalize_face(face_single_ch, target_size=(64, 64))
     assert out.shape == (64, 64, 1)
+
+
+def test_normalize_face_non_square_target_size_is_height_by_width():
+    out = normalize_face(np.zeros((48, 48), dtype=np.uint8), target_size=(32, 64))
+    assert out.shape == (32, 64, 1)
+
+
+def test_normalize_face_accepts_float64_bgr():
+    out = normalize_face(np.random.default_rng(0).random((48, 48, 3)), target_size=(64, 64))
+    assert out.shape == (64, 64, 1)
+    assert out.min() >= -1.0
+    assert out.max() <= 1.0
+
+
+def test_load_fer2013_non_square_image_size(tmp_path):
+    csv = tmp_path / "fer.csv"
+    pixel_row = " ".join(str(i % 256) for i in range(48 * 48))
+    csv.write_text(f"emotion,pixels\n0,{pixel_row}\n3,{pixel_row}\n")
+    faces, emotions = _prep_mod.load_fer2013(csv, image_size=(96, 48))
+    assert faces.shape == (2, 96, 48, 1)
+    assert emotions.shape[0] == 2

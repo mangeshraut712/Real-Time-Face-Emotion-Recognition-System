@@ -37,3 +37,22 @@ def test_encode_emotion_labels_rejects_out_of_range_ids() -> None:
 def test_encode_emotion_labels_empty_input_has_seven_columns() -> None:
     encoded = encode_emotion_labels(np.array([], dtype=int))
     assert encoded.shape == (0, NUM_EMOTIONS)
+
+
+def test_column_labels_match_flat_labels() -> None:
+    labels = np.array([2, 0, 1])
+    result = encode_emotion_labels(labels[:, None], num_classes=3)
+    assert result.dtype == np.float32
+    np.testing.assert_array_equal(result, np.eye(3, dtype=np.float32)[labels])
+    assert encode_emotion_labels(labels[:0, None], num_classes=3).shape == (0, 3)
+
+
+@pytest.mark.parametrize("shape", [(), (2, 2), (0, 2)])
+def test_rejects_non_vector_labels(shape: tuple[int, ...]) -> None:
+    with pytest.raises(ValueError, match="shape"):
+        encode_emotion_labels(np.zeros(shape, dtype=int))
+
+
+def test_empty_labels_still_require_positive_class_count() -> None:
+    with pytest.raises(ValueError, match="positive integer"):
+        encode_emotion_labels(np.array([], dtype=int), num_classes=0)
