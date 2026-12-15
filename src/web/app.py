@@ -20,7 +20,7 @@ import logging
 import threading
 import time
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 import cv2
 from flask import Flask, Response, jsonify, render_template, request, send_from_directory
@@ -30,7 +30,7 @@ from src.core.emotion_detector import EmotionDetector
 from src.core.face_detector import FaceDetector
 
 if TYPE_CHECKING:
-    from collections.abc import Generator
+    from collections.abc import Callable, Generator
 
     import numpy as np
 
@@ -169,10 +169,10 @@ class VideoStream:
             with contextlib.suppress(Exception):
                 capture.release()
         for detector in detectors:
-            close = getattr(detector, "close", None)
-            if callable(close):
+            cleanup = cast("Callable[[], object] | None", getattr(detector, "close", None))
+            if callable(cleanup):
                 with contextlib.suppress(Exception):
-                    close()
+                    cleanup()
 
 
 # Global video stream instance

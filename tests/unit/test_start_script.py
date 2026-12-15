@@ -4,15 +4,17 @@ from __future__ import annotations
 
 import os
 import shutil
-import subprocess
+# Runs only the repository launcher with synthetic fixture commands.
+import subprocess  # nosec B404
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
+BASH = shutil.which("bash")
 
 
-@pytest.mark.skipif(shutil.which("bash") is None, reason="launcher requires Bash")
+@pytest.mark.skipif(BASH is None, reason="launcher requires Bash")
 @pytest.mark.parametrize(
     ("install_status", "build_status", "expected_trace"),
     [
@@ -37,8 +39,10 @@ def test_start_script_stops_before_launching_on_frontend_failure(
     for executable in (npm, python):
         executable.chmod(0o700)
 
-    result = subprocess.run(
-        ["bash", str(ROOT / "scripts" / "start.sh")],
+    assert BASH is not None
+    # Executable is resolved absolutely; script and all inputs come from trusted test fixtures.
+    result = subprocess.run(  # nosec B603
+        [BASH, str(ROOT / "scripts" / "start.sh")],
         cwd=tmp_path,
         env={
             "PATH": str(bin_dir) + os.pathsep + os.defpath,
