@@ -388,7 +388,11 @@ picker.onchange = () => {
     !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
     file.size > 16 * 1024 * 1024
   ) {
-    notice("Choose a JPEG, PNG or WebP image up to 16 MB.");
+    // A rejected selection replaces the previous source just like a decode
+    // failure. A normal camera stop keeps its saved timeline.
+    history.length = 0;
+    recent.length = 0;
+    fail("Choose a JPEG, PNG or WebP image up to 16 MB.");
     return;
   }
   void show(file);
