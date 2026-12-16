@@ -4,10 +4,13 @@ import hashlib
 from pathlib import Path
 from urllib.request import urlopen
 
+# Load TensorFlow first. On macOS, importing ONNX 1.22 first can stall
+# TensorFlow Grappler at session shutdown during the mini-XCEPTION export.
+import tensorflow as tf  # isort: split
+
 import numpy as np
 import onnx
 import onnxruntime as ort
-import tensorflow as tf
 import tf2onnx
 
 ROOT = Path(__file__).resolve().parents[1]

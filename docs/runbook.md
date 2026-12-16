@@ -41,6 +41,8 @@ python3.12 -m venv .venv-convert
 .venv-convert/bin/python scripts/convert_models.py
 ```
 
+Run the converter in a fresh process. On the Apple silicon test machine, loading ONNX 1.22 before TensorFlow 2.20 stalled during graph export. The converter loads TensorFlow first. Two consecutive clean processes completed all 32 probes with this order.
+
 The script reads the existing historical HDF5 model and downloads two OpenCV Zoo artifacts from a pinned commit. It verifies source hashes and overwrites the three files under lab/public/weights. The old model is exported at opset 17 with a fixed batch of one. Conversion checks 32 seeded tensors against Keras with absolute and relative tolerances of 1e-5. The observed maximum absolute difference was 9.54 × 10⁻⁷. Conversion verifies numeric agreement on those tensors only. Graph serialization may change bytes across runs. Repeat browser tests before distributing regenerated weights.
 
 ## Earlier Python application
