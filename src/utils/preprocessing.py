@@ -35,7 +35,8 @@ def preprocess_input(
     x = x.astype("float32") / 255.0
     if v2:
         x = (x - 0.5) * 2.0
-    return x
+    # NumPy arithmetic can return a scalar for a zero-dimensional input.
+    return np.asarray(x, dtype=np.float32)
 
 
 def load_fer2013(
