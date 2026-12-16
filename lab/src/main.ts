@@ -81,7 +81,9 @@ const history: Sample[] = [];
 const sort = el<HTMLSelectElement>("#sort");
 const label = el<HTMLSelectElement>("#label");
 const examples = [el("#first-sample"), el("#second-sample")];
-labels.forEach((item, i) => label.add(new Option(item, String(i))));
+labels.forEach((item, i) => {
+  label.add(new Option(item, String(i)));
+});
 let followLargest = true;
 const rows = labels.map((label) => {
   const row = document.createElement("div");
@@ -170,7 +172,7 @@ function updateGuide() {
   el("#old-bar").style.width = original * 100 + "%";
   const amount = points > 0 && points < 0.05 ? "<0.1" : points.toFixed(1);
   el("#gap").textContent =
-    labels[index] + " · " + amount + " percentage points";
+    label.selectedOptions[0].text + " · " + amount + " percentage points";
 }
 
 function render() {
@@ -223,7 +225,12 @@ function render() {
     });
   });
   // Match the visual order in the accessibility tree for static exercises.
-  if (isExample && r) el("#scores").append(...order.map((i) => rows[i]));
+  if (isExample && r) {
+    const sorted = [...rows].sort(
+      (a, b) => Number(a.style.order) - Number(b.style.order),
+    );
+    el("#scores").append(...sorted);
+  }
   draw(r?.face);
   explain.disabled = !r;
   explain.querySelector("span")!.textContent =
@@ -263,12 +270,12 @@ function change(next: typeof source) {
     stopped: "Camera off",
   }[source];
   el("#next").hidden = source !== "demo";
-  examples.forEach((button, i) =>
+  examples.forEach((button, i) => {
     button.setAttribute(
       "aria-pressed",
       String(source === "demo" && Number(alternate) === i),
-    ),
-  );
+    );
+  });
   if (source === "demo")
     el("#source").textContent = alternate ? "Demo 2 / 2" : "Demo 1 / 2";
   el(".source").classList.toggle("live", live);

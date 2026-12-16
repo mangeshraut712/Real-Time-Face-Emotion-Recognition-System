@@ -1,22 +1,25 @@
 import type { Scores } from "./experiment.ts";
 import { labels } from "./vision.ts";
 
-export function scoreDifference(scores: Scores, i: number) {
-  const modern = scores.modern[i];
-  const original = scores.original[i];
+export function scoreDifference(scores: Scores, index: number) {
+  const modern = scores.modern.at(index);
+  const original = scores.original.at(index);
+  if (index < 0 || modern === undefined || original === undefined) {
+    throw new RangeError("Expected a score from each model for this label");
+  }
   return { modern, original, points: Math.abs(modern - original) * 100 };
 }
 
 export function sortLabels(scores: Scores, order: string) {
-  const value = (i: number) => {
-    if (order === "gap") return scoreDifference(scores, i).points;
-    return order === "original" ? scores.original[i] : scores.modern[i];
-  };
   return labels
-    .map((_, index) => index)
+    .map((name, index) => {
+      const { modern, original, points } = scoreDifference(scores, index);
+      const value =
+        order === "gap" ? points : order === "original" ? original : modern;
+      return { name, index, value };
+    })
     .sort((a, b) =>
-      order === "name"
-        ? labels[a].localeCompare(labels[b])
-        : value(b) - value(a),
-    );
+      order === "name" ? a.name.localeCompare(b.name) : b.value - a.value,
+    )
+    .map(({ index }) => index);
 }

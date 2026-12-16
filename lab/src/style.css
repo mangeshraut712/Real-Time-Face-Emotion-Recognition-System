@@ -476,7 +476,7 @@ h2 {
 .best .track div {
   background: var(--accent);
 }
-body:not(.comparison) .old,
+body:not(.comparison) .results .old,
 .comparison .icon {
   display: none;
 }

@@ -323,6 +323,8 @@ test("example comparison follows the selected label and leaves exports unchanged
   page,
 }) => {
   await page.goto("/");
+  await expect(page.locator("#old-bar")).toBeVisible();
+  await expect(page.locator(".results .summary.old")).toBeHidden();
   await page.locator("#second-sample").click();
   await expect(page.locator("#second-sample")).toHaveAttribute(
     "aria-pressed",
@@ -351,4 +353,6 @@ test("example comparison follows the selected label and leaves exports unchanged
   await expect(page.locator("#gap")).toContainText("<0.1");
   await page.locator("#analysis").click();
   await expect(page.locator("#sort")).toHaveValue("modern");
+  await expect(page.locator("#old-bar")).toBeVisible();
+  await expect(page.locator(".results .summary.old")).toBeHidden();
 });
