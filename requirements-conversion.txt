@@ -1,0 +1,7 @@
+# Use a separate Python 3.12 environment for the one-time export.
+tensorflow==2.20.0
+keras==3.16.0
+numpy==2.2.6
+onnx==1.19.1
+onnxruntime==1.23.2
+tf2onnx==1.17.0

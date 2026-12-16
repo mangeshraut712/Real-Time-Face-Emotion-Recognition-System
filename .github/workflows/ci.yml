@@ -76,3 +76,32 @@ jobs:
           file: ./coverage.xml
 
 
+  browser-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run test:browser
+      - uses: actions/upload-artifact@v4
+        with:
+          name: expression-lab
+          path: dist/
+          if-no-files-found: error
+
+  reproduce-experiment:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-evaluation.txt
+      - run: python -m unittest discover -s lab/tests -p 'test_*.py'
+      - run: python scripts/compare.py --repeats 2

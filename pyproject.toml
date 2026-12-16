@@ -41,7 +41,7 @@ requires-python = ">=3.11"
 
 dependencies = [
     "certifi>=2026.10.19",
-    "tensorflow>=2.15.0,<3.0.0",
+    "tensorflow==2.20.0",
     # 3.15.1 hardens dataset unpickling and H5 group traversal. Releases from
     # 3.13 on need Python 3.11+, which is why the project requires 3.11+ too:
     # it is the only way to guarantee every install gets a patched keras.

@@ -1,0 +1,167 @@
+{
+  "platform": "Darwin arm64",
+  "opencv": "4.11.0",
+  "onnxruntime": "1.32.0",
+  "repeats": 10,
+  "classes": [
+    "angry",
+    "disgust",
+    "fear",
+    "happy",
+    "sad",
+    "surprised",
+    "neutral"
+  ],
+  "rows": [
+    {
+      "case": "portrait",
+      "archived": {
+        "detections": 1,
+        "top": "happy",
+        "score": 0.99783,
+        "median_ms": 33.51
+      },
+      "current": {
+        "detections": 1,
+        "top": "happy",
+        "score": 1.0,
+        "median_ms": 15.6
+      }
+    },
+    {
+      "case": "portrait-dim",
+      "archived": {
+        "detections": 1,
+        "top": "happy",
+        "score": 0.95998,
+        "median_ms": 32.33
+      },
+      "current": {
+        "detections": 1,
+        "top": "happy",
+        "score": 1.0,
+        "median_ms": 16.59
+      }
+    },
+    {
+      "case": "portrait-roll30",
+      "archived": {
+        "detections": 0,
+        "top": null,
+        "score": null,
+        "median_ms": 26.68
+      },
+      "current": {
+        "detections": 1,
+        "top": "happy",
+        "score": 0.99909,
+        "median_ms": 14.54
+      }
+    },
+    {
+      "case": "portrait-small",
+      "archived": {
+        "detections": 1,
+        "top": "happy",
+        "score": 0.99589,
+        "median_ms": 12.85
+      },
+      "current": {
+        "detections": 1,
+        "top": "happy",
+        "score": 0.99208,
+        "median_ms": 13.69
+      }
+    },
+    {
+      "case": "second",
+      "archived": {
+        "detections": 1,
+        "top": "happy",
+        "score": 0.48386,
+        "median_ms": 28.86
+      },
+      "current": {
+        "detections": 1,
+        "top": "happy",
+        "score": 0.99524,
+        "median_ms": 14.92
+      }
+    },
+    {
+      "case": "second-dim",
+      "archived": {
+        "detections": 1,
+        "top": "happy",
+        "score": 0.44178,
+        "median_ms": 25.72
+      },
+      "current": {
+        "detections": 1,
+        "top": "happy",
+        "score": 0.95769,
+        "median_ms": 15.59
+      }
+    },
+    {
+      "case": "second-roll30",
+      "archived": {
+        "detections": 0,
+        "top": null,
+        "score": null,
+        "median_ms": 26.5
+      },
+      "current": {
+        "detections": 1,
+        "top": "surprised",
+        "score": 0.39765,
+        "median_ms": 14.4
+      }
+    },
+    {
+      "case": "second-small",
+      "archived": {
+        "detections": 1,
+        "top": "happy",
+        "score": 0.56665,
+        "median_ms": 17.58
+      },
+      "current": {
+        "detections": 1,
+        "top": "happy",
+        "score": 0.76914,
+        "median_ms": 21.76
+      }
+    },
+    {
+      "case": "blank",
+      "archived": {
+        "detections": 0,
+        "top": null,
+        "score": null,
+        "median_ms": 7.61
+      },
+      "current": {
+        "detections": 0,
+        "top": null,
+        "score": null,
+        "median_ms": 7.21
+      }
+    },
+    {
+      "case": "pair",
+      "archived": {
+        "detections": 2,
+        "top": "happy",
+        "score": 0.63152,
+        "median_ms": 29.47
+      },
+      "current": {
+        "detections": 2,
+        "top": null,
+        "score": null,
+        "median_ms": 9.5
+      }
+    }
+  ]
+}

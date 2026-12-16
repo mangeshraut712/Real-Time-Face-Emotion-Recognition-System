@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Real Time Face Emotion Recognition System • Engineering review</title>
+<style>
+@page{size:A4;margin:0}
+@font-face{font-family:Inter;src:url('../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2');font-weight:100 900}
+*{box-sizing:border-box}body{margin:0;background:#edeef5;font:13.5px/1.47 Inter,Arial,sans-serif;color:#191c2b}
+section{width:210mm;height:297mm;margin:auto;background:white;padding:16mm 17mm;position:relative;break-after:page}
+section:last-child{break-after:auto}header,footer{display:flex;justify-content:space-between;font-size:11px;letter-spacing:1.25px;text-transform:uppercase;color:#5147d8;font-weight:650}
+header{border-top:3px solid;padding-top:12px;margin-bottom:32px}footer{position:absolute;bottom:13mm;left:17mm;right:17mm;color:#61677a;border-top:1px solid #d9dce9;padding-top:12px}
+h1,h2,h3,p{margin:0}h1,h2{font-size:41px;line-height:1.1;letter-spacing:-1.65px;font-weight:675;margin-bottom:18px}h2{font-size:34px}h3{margin:17px 0 6px;font-size:18px;letter-spacing:-.5px}
+p{margin-bottom:10px}.lead{font-size:17px;line-height:1.48;color:#4b5268}img{display:block;width:100%;border:1px solid #daddec;border-radius:10px;margin:22px 0 10px}
+small{display:block;font-size:12px;color:#525970}table{width:100%;border-collapse:collapse;font-size:13px;margin:18px 0}th,td{padding:7px 10px;border-bottom:1px solid #e1e3ec;text-align:left}th{background:#eeedff;color:#433abc;font-weight:650}
+td:first-child{font-weight:600}aside{padding:12px 16px;background:#efeffe;color:#252062;border-left:3px solid #5046eb;margin-top:20px}a{color:#473ed0;text-decoration:none}code{font-size:12px}
+@media print{body{print-color-adjust:exact}}
+</style></head><body>
+<section><header><span>JSPM RSCOE / Computer Engineering</span><span>December 2026</span></header>
+<h1>Real Time Face Emotion<br>Recognition System</h1>
+<p class="lead">A six-year review of Group 38’s webcam project. The new browser edition runs two classifiers on one face and shows where they disagree.</p>
+<img src="screenshots/comparison.webp" alt="Browser comparison on a generated portrait">
+<small>Figure 1. A synthetic portrait produces two different top labels. The scores describe the outputs of the models. Neither can establish the subject’s feelings.</small>
+<h3>The engineering question</h3>
+<p>Can we preserve the seven-score demonstration, improve detection under rotation and let someone run it without installing a Python stack or sending camera frames to a server?</p>
+<aside><b>Result.</b> The browser edition runs locally. On eight synthetic single-face cases, the original cascade found six faces and YuNet found eight. A larger, labeled study is needed to measure expression accuracy.</aside>
+<footer><span>BE Group 38 · 2019–20 project revisited</span><span>01 / 03</span></footer></section>
+<section><header><span>Engineering decisions</span><span>2020 → 2026</span></header>
+<h2>Reconstructing the original</h2>
+<p class="lead">The 2020 presentation shows the camera, a box around one face and seven scores. That output defined the acceptance test for the rebuild.</p>
+<h3>What the evidence supports</h3>
+<p>The paper reviews several methods, including PCA and graph matching. The saved program uses a Haar cascade and a pretrained neural network. Its checkpoint matches the published mini-XCEPTION file byte for byte. Some source files were edited in 2024, so the historical implementation is an approximation.</p>
+<table><thead><tr><th>Stage</th><th>Archived lineage</th><th>December 2026 edition</th></tr></thead>
+<tbody><tr><td>Development</td><td>Student-built, before AI coding tools</td><td>Codex-assisted engineering</td></tr>
+<tr><td>Detector</td><td>Haar, largest detection</td><td>YuNet, one detection required</td></tr>
+<tr><td>Crop</td><td>64 × 64 grayscale</td><td>112 × 112 aligned color</td></tr>
+<tr><td>Classifier</td><td>mini-XCEPTION</td><td>MobileFaceNet</td></tr>
+<tr><td>Runtime</td><td>Python, OpenCV and Keras</td><td>Web worker and WebAssembly</td></tr>
+<tr><td>Output</td><td>Top class and seven scores</td><td>Paired scores, history and export</td></tr></tbody></table>
+<h3>Why two comparisons?</h3>
+<p>In the browser both models read one YuNet detection. The newer model uses a similarity transform fitted to the eyes, nose and mouth corners. The older model uses an unaligned grayscale crop. This isolates the two classification paths while holding face location constant.</p>
+<p>The CPU experiment restores the historical detector. That changes crop geometry. On the second portrait the old network’s top label changed from Neutral in the browser to Happy in the CPU reconstruction. Resampling and input resolution also differ.</p>
+<h3>Where AI helped</h3>
+<p>Machine learning powered the original classifier. Generative tools supported the 2026 code, tests and two fictional portraits. The public repository already had a later Flask and React implementation. This review cannot measure how many hours an assistant saved.</p>
+<aside><b>Privacy.</b> Camera access begins on request. A hidden tab releases its camera. Scores stay in memory until reset or a source change. The user can download up to 300 observations without images.</aside>
+<footer><span>Expression Lab · Design record</span><span>02 / 03</span></footer></section>
+<section><header><span>Experiment</span><span>Apple M1 Pro / CPU</span></header>
+<h2>Rotation exposed the difference</h2>
+<p class="lead">Haar missed both rotated faces. YuNet found both, but the new classifier changed its prediction on one of them.</p>
+<table><thead><tr><th>Test case</th><th>Archived pipeline</th><th>ms</th><th>New pipeline</th><th>ms</th></tr></thead>
+<tbody>
+<tr><td>Smile</td><td>Happy</td><td>33.51</td><td>Happy</td><td>15.60</td></tr>
+<tr><td>Smile, dim</td><td>Happy</td><td>32.33</td><td>Happy</td><td>16.59</td></tr>
+<tr><td>Smile, 30°</td><td>Miss</td><td>26.68</td><td>Happy</td><td>14.54</td></tr>
+<tr><td>Smile, small</td><td>Happy</td><td>12.85</td><td>Happy</td><td>13.69</td></tr>
+<tr><td>Second portrait</td><td>Happy</td><td>28.86</td><td>Happy</td><td>14.92</td></tr>
+<tr><td>Second, dim</td><td>Happy</td><td>25.72</td><td>Happy</td><td>15.59</td></tr>
+<tr><td>Second, 30°</td><td>Miss</td><td>26.50</td><td>Surprised</td><td>14.40</td></tr>
+<tr><td>Second, small</td><td>Happy</td><td>17.58</td><td>Happy</td><td>21.76</td></tr>
+<tr><td>Blank</td><td>No face</td><td>7.61</td><td>No face</td><td>7.21</td></tr>
+<tr><td>Two faces</td><td>Scored largest</td><td>29.47</td><td>Withheld</td><td>9.50</td></tr>
+</tbody></table>
+<small>Median milliseconds per input, 10 alternating runs after warm-up, one CPU thread per engine, 640 px frame width. Excludes loading and rendering. Both pipelines ran on the same 2026 machine. These measurements do not represent historical hardware or browser frame rate.</small>
+<h3>What this test leaves open</h3>
+<p>One fictional person provides no population coverage. There were no independent expression labels. The newer pipeline took longer on both small inputs. The published FER2013 and RAF-DB results use different datasets and cannot establish an accuracy improvement.</p>
+<p>A follow-up should use a licensed, consented set with separate subjects for testing. Report detection coverage, per-class recall, macro F1 and a confusion matrix that includes abstentions. Avoid using the system to make decisions about people.</p>
+<h3>Evidence and reproduction</h3>
+<small>Group 38, final slides 5 and 16, final report pp. 48–50 and the archived code. The original team included Shriraj Hagawane, Pradip Kakade, Mangesh Raut and Tejas Gosavi. The guide was Prof. Dr. Makarand Shahade.</small>
+<small><a href="https://arxiv.org/abs/1710.07557">Arriaga et al. (2017)</a> · <a href="https://github.com/opencv/opencv_zoo/tree/main/models">OpenCV Zoo</a> · <a href="https://doi.org/10.1177/1529100619832930">Barrett et al. (2019)</a> · <a href="https://github.com/mangeshraut712/Real-Time-Face-Emotion-Recognition-System/blob/main/docs/runbook.md">Project runbook and evaluation commands ↗</a></small>
+<footer><span>Expression Lab · Paired measurements</span><span>03 / 03</span></footer></section>
+</body></html>
