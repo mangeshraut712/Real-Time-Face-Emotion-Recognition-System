@@ -1,0 +1,7 @@
+# Compatible Mac replay of the preserved desktop program on Python 3.11 with Tk.
+tensorflow==2.13.0
+keras==2.13.1
+numpy==1.23.5
+opencv-python==4.11.0.86
+imutils==0.5.4
+Pillow==13.0.0

@@ -148,12 +148,35 @@
           <i data-lucide="x"></i>
         </button>
       </div>
-      <h3>2020 · The submitted project</h3>
+      <h3>FER2013 test results</h3>
       <p>
-        Group 38 built a webcam demonstration with a face box and seven scores.
-        The saved program uses a Haar cascade and a grayscale mini-XCEPTION
-        neural network. The original work predates our use of generative coding
-        tools.
+        Compare scores on the same 3,589 labeled images. A missing prediction
+        counts as an error. Coverage is the share that received a prediction.
+      </p>
+      <label for="protocol">Experiment</label>
+      <select id="protocol"></select>
+      <p id="protocol-info"></p>
+      <table id="metrics">
+        <thead>
+          <tr>
+            <th scope="col">Metric</th>
+            <th scope="col"></th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <p>
+        Each expression row shows recall, the share of images with that label
+        the model classified correctly. These benchmark results do not measure
+        your camera’s accuracy.
+      </p>
+      <h3>What ran in 2020?</h3>
+      <p>
+        The original report shows two Python windows and seven bars. A
+        reconstruction of the period launcher with 300-pixel Haar input scored
+        <span id="period"></span> in a separate test. The preserved desktop code
+        dates from 2024. Both generations use machine learning.
       </p>
       <h3>2026 · The browser edition</h3>
       <p>
@@ -164,7 +187,7 @@
       </p>
       <h3>What changed in testing?</h3>
       <p>
-        On eight synthetic single-face images, the archived pipeline found six
+        On eight synthetic single-face images, the desktop pipeline found six
         faces and the new one found eight. Both missed detections occurred after
         a 30° rotation. This small experiment measures face detection only.
       </p>

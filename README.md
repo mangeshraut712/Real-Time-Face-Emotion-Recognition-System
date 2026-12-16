@@ -36,7 +36,21 @@ Both editions use machine learning. In the browser, both classifiers share the n
 
 On two synthetic portraits and three transformations of each, Haar detected **6 of 8** faces and YuNet **8 of 8**. The two misses were rotated inputs. There is no independently labeled test set in the submission, so these counts cannot establish an expression accuracy gain.
 
-**Resources** · [Engineering report](docs/engineering-report.pdf) · [Experimental protocol and sources](docs/engineering.md) · [Measurements](docs/experiment.json) · [Group paper](docs/research_paper.pdf) · [Deployment and demo guide](docs/runbook.md)
+## December 2026 study
+
+Open **Project notes** to switch between the four labeled comparisons and inspect class recall. We kept all 3,589 FER2013 PrivateTest images and counted abstentions as errors.
+
+| Experiment | mini-XCEPTION | MobileFaceNet |
+|---|---:|---:|
+| Browser, shared YuNet | 47.81% | **52.35%** |
+| Whole supplied crops, no alignment | **53.97%** | 45.67% |
+| CPU, separate detectors | 28.84% | **52.47%** |
+
+The browser gained 163 correct labels. Surprise alone gained 193 while Fear lost 81. The newer pipeline’s advantage depends on preprocessing and the class mix. Two additional models trained locally on 26,912 filtered images reached 45.56% (HOG with a linear SVM) and 50.60% (CNN). The [study guide](docs/study/README.md) documents the splits, camera tests, historical replay and limits on interpreting these results.
+
+[Dissertation](docs/study/dissertation.pdf) · [Research manuscript](docs/study/paper.pdf) · [Defense slides with notes](docs/study/defense.pptx) · [Viva preparation](docs/study/viva.md) · [Page review](docs/study/archive-review.md) · [Code and manual review](docs/study/source-review.md)
+
+**Earlier work and deployment** · [Initial synthetic pilot](docs/engineering-report.pdf) · [Experimental protocol and sources](docs/engineering.md) · [Measurements](docs/experiment.json) · [Group paper](docs/research_paper.pdf) · [Deployment and demo guide](docs/runbook.md)
 
 ## Test and package
 

@@ -1,0 +1,47 @@
+{
+  "python": "3.11.0",
+  "tensorflow": "2.13.0",
+  "keras": "2.13.1",
+  "numpy": "1.23.5",
+  "opencv": "4.11.0",
+  "frames": [
+    {
+      "scores": [
+        "angry: 0.01%",
+        "disgust: 0.00%",
+        "scared: 0.01%",
+        "happy: 99.78%",
+        "sad: 0.00%",
+        "surprised: 0.15%",
+        "neutral: 0.05%"
+      ],
+      "image_items": 1
+    },
+    {
+      "scores": [
+        "angry: 0.01%",
+        "disgust: 0.00%",
+        "scared: 0.01%",
+        "happy: 99.78%",
+        "sad: 0.00%",
+        "surprised: 0.15%",
+        "neutral: 0.05%"
+      ],
+      "image_items": 2
+    },
+    {
+      "scores": [
+        "angry: 1.66%",
+        "disgust: 0.04%",
+        "scared: 0.85%",
+        "happy: 48.39%",
+        "sad: 2.02%",
+        "surprised: 1.72%",
+        "neutral: 45.33%"
+      ],
+      "image_items": 3
+    }
+  ],
+  "stale_after_blank": true,
+  "released": true
+}

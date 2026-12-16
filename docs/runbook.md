@@ -16,7 +16,11 @@
 - [Camera access](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia) requires localhost or HTTPS and permission. Use a top-level tab. Inspect the network panel for local GET requests and verify that images do not leave the browser. A direct file URL cannot reliably load a worker or models. For a downloaded artifact use `python3 -m http.server 8080 --bind 127.0.0.1` inside the extracted folder and open http://127.0.0.1:8080/.
 - Keep the previous artifact for rollback. Replace the whole directory together if the sample, subpath, camera, WASM or export checks fail. The repository workflow builds a package without publishing a live site.
 
-## Reproduce the evaluation
+## Reproduce the December study
+
+See the [study guide](study/README.md) for the labeled benchmark, new training runs, camera trials, desktop replays and PDF source. The automated browser suite runs without hardware. The separate physical test used Chrome with camera permission.
+
+## Reproduce the synthetic pilot
 
 Use Python 3.12 and separate environments for evaluation, conversion and the Python reference. The application itself uses the checked-in model files. Run from the project root.
 

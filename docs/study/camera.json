@@ -1,0 +1,14 @@
+{
+  "mode": "--physical",
+  "browser": "159.0.8154.59",
+  "width": 960,
+  "height": 1707,
+  "elapsed": 90.02840000000224,
+  "frames": 1086,
+  "Hz": 12.062860164125688,
+  "median": 44.5,
+  "p95": 74.5,
+  "released": true,
+  "stopped": true,
+  "unexpected": 0
+}

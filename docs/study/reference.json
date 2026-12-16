@@ -1,0 +1,58 @@
+{
+  "reference": "e30a7e802e9ab55e83393e024d9b317d4f465698",
+  "windows": [
+    [
+      "your_face",
+      [
+        200,
+        300,
+        3
+      ]
+    ],
+    [
+      "Probabilities",
+      [
+        250,
+        300,
+        3
+      ]
+    ],
+    [
+      "your_face",
+      [
+        200,
+        300,
+        3
+      ]
+    ],
+    [
+      "Probabilities",
+      [
+        250,
+        300,
+        3
+      ]
+    ]
+  ],
+  "scores": [
+    [
+      "angry: 0.00%",
+      "disgust: 0.00%",
+      "scared: 0.00%",
+      "happy: 99.92%",
+      "sad: 0.00%",
+      "surprised: 0.03%",
+      "neutral: 0.04%"
+    ],
+    [
+      "angry: 1.07%",
+      "disgust: 0.01%",
+      "scared: 0.31%",
+      "happy: 55.73%",
+      "sad: 1.18%",
+      "surprised: 0.20%",
+      "neutral: 41.50%"
+    ]
+  ],
+  "released": true
+}

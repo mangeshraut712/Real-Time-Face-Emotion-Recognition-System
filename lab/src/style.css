@@ -698,3 +698,66 @@ dialog a {
     font-size: 11px;
   }
 }
+#protocol {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  padding: 10px;
+  background: white;
+  border: 1px solid #cbcdda;
+  border-radius: 8px;
+  margin: 6px 0;
+}
+#metrics {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+#metrics th,
+#metrics td {
+  padding: 8px 5px;
+  text-align: right;
+  border-bottom: 1px solid var(--rule);
+}
+#metrics th {
+  font-weight: 570;
+}
+#metrics th:first-child {
+  text-align: left;
+}
+#metrics tr:nth-child(3) td,
+#metrics tr:nth-child(3) th {
+  border-bottom: 2px solid #aaaebb;
+}
+#metrics td {
+  background: linear-gradient(
+    to right,
+    #fff0e6 var(--value),
+    white var(--value)
+  );
+}
+#metrics td:last-child {
+  background: linear-gradient(
+    to right,
+    #edebff var(--value),
+    white var(--value)
+  );
+}
+#notes .result-head {
+  position: sticky;
+  top: -24px;
+  background: white;
+  padding-block: 6px;
+}
+@media (max-width: 550px) {
+  #metrics {
+    font-size: 11px;
+  }
+  #notes {
+    padding: 16px;
+  }
+  #notes .result-head {
+    top: -16px;
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "classes": [
+    "angry",
+    "disgust",
+    "fear",
+    "happy",
+    "sad",
+    "surprise",
+    "neutral"
+  ],
+  "counts": {
+    "PrivateTest": {
+      "raw": 3589,
+      "distinct": 3572,
+      "conflicting_hashes": 2,
+      "overlapping_hashes": 0,
+      "retained": 3589,
+      "support": [
+        491,
+        55,
+        528,
+        879,
+        594,
+        416,
+        626
+      ]
+    },
+    "PublicTest": {
+      "raw": 3589,
+      "distinct": 3563,
+      "conflicting_hashes": 1,
+      "overlapping_hashes": 43,
+      "retained": 3519,
+      "support": [
+        458,
+        54,
+        488,
+        889,
+        649,
+        382,
+        599
+      ]
+    },
+    "Training": {
+      "raw": 28709,
+      "distinct": 27473,
+      "conflicting_hashes": 39,
+      "overlapping_hashes": 531,
+      "retained": 26912,
+      "support": [
+        3776,
+        350,
+        3797,
+        7030,
+        4677,
+        2460,
+        4822
+      ]
+    },
+    "zip_sha256": "9f3422c7a45b676c2965ef4fc5f3099932aa98fd13eaaa2c254f620a9894a6e9"
+  },
+  "results": {
+    "upstream300": {
+      "coverage": 0.5706324881582614,
+      "accuracy_including_abstentions": 0.3145723042630259,
+      "macro_f1_seven_classes": 0.3437285310221362,
+      "confusion_last_column_abstain": [
+        [
+          77,
+          18,
+          49,
+          37,
+          28,
+          9,
+          51,
+          222
+        ],
+        [
+          6,
+          12,
+          3,
+          6,
+          4,
+          2,
+          2,
+          20
+        ],
+        [
+          24,
+          10,
+          94,
+          44,
+          36,
+          29,
+          48,
+          243
+        ],
+        [
+          5,
+          2,
+          17,
+          490,
+          5,
+          6,
+          25,
+          329
+        ],
+        [
+          20,
+          2,
+          27,
+          42,
+          88,
+          2,
+          78,
+          335
+        ],
+        [
+          4,
+          2,
+          51,
+          39,
+          7,
+          129,
+          24,
+          160
+        ],
+        [
+          13,
+          3,
+          33,
+          52,
+          44,
+          10,
+          239,
+          232
+        ]
+      ],
+      "recall": [
+        0.15682281059063136,
+        0.21818181818181817,
+        0.17803030303030304,
+        0.5574516496018203,
+        0.14814814814814814,
+        0.31009615384615385,
+        0.3817891373801917
+      ],
+      "correct": 1129
+    }
+  }
+}

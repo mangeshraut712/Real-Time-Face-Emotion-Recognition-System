@@ -1,0 +1,15 @@
+{
+  "mode": "--synthetic",
+  "browser": "160.0.8195.19",
+  "width": 960,
+  "height": 640,
+  "elapsed": 180.025,
+  "frames": 2146,
+  "single": 2146,
+  "Hz": 11.920566587973893,
+  "median": 32.19999999925494,
+  "p95": 65.10000000149012,
+  "released": true,
+  "stopped": true,
+  "unexpected": 0
+}

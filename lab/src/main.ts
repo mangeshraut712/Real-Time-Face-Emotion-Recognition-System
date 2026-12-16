@@ -1,3 +1,4 @@
+import { renderStudy } from "./study.ts";
 import "./style.css";
 import {
   createIcons,
@@ -390,3 +391,5 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("pagehide", stopHidden);
 window.addEventListener("resize", plot);
 void show();
+
+renderStudy();

@@ -77,24 +77,20 @@ test("no face and group inputs clear scores and disable export", async ({
         canvas.getContext("2d")!.drawImage(img, 480 * i, 0, 480, 320);
       return canvas.toDataURL().split(",")[1];
     }, n);
-    await page
-      .locator("#file")
-      .setInputFiles({
-        name: "test.png",
-        mimeType: "image/png",
-        buffer: Buffer.from(png, "base64"),
-      });
+    await page.locator("#file").setInputFiles({
+      name: "test.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(png, "base64"),
+    });
     await expect(page.locator("#faces")).toHaveText(n + " faces");
     await expect(page.locator("#export")).toBeDisabled();
     await expect(page.locator(".score b:not(.old)").first()).toHaveText("—");
   }
-  await page
-    .locator("#file")
-    .setInputFiles({
-      name: "bad.jpg",
-      mimeType: "image/jpeg",
-      buffer: Buffer.from("bad"),
-    });
+  await page.locator("#file").setInputFiles({
+    name: "bad.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.from("bad"),
+  });
   await expect(page.getByRole("alert")).toContainText("Cannot decode");
   await page.locator("#demo").click();
   await expect(page.locator("#modern")).toHaveText("Happy");
@@ -166,4 +162,23 @@ test("late camera permission cannot overwrite a reset", async ({ page }) => {
   expect(
     await page.evaluate(() => Reflect.get(window, "lateStream").active),
   ).toBe(false);
+});
+test("benchmark changes protocols and identifies recall gaps", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator("#about").click();
+  const first = page.locator("#metrics tbody tr").first();
+  await expect(first).toContainText("52.35%");
+  await page.locator("#protocol").selectOption({ index: 2 });
+  await expect(first).toContainText("53.97%");
+  await page.locator("#protocol").selectOption({ index: 3 });
+  await expect(
+    page
+      .locator("#metrics tbody tr")
+      .filter({ hasText: "Disgust" })
+      .locator("td")
+      .last(),
+  ).toHaveText("0.00%");
+  await expect(page.locator("#period")).toHaveText("31.46%");
 });
