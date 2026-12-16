@@ -300,3 +300,19 @@ test("freeze ends camera capture and discards the snapshot when closed", async (
   await page.locator("#demo").click();
   await expect(page.locator("#modern")).toHaveText("Happy");
 });
+
+test("rejecting an upload clears the previous preview and its export", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#modern")).toHaveText("Happy");
+  await page.locator("#file").setInputFiles({
+    name: "unsupported.gif",
+    mimeType: "image/gif",
+    buffer: Buffer.from("GIF89a"),
+  });
+  await expect(page.locator("#notice")).toContainText("16 MB");
+  await expect(page.locator("#export")).toBeDisabled({ timeout: 1500 });
+  await expect(page.locator("#modern")).toHaveText("Stopped");
+  await page.locator("#demo").click();
+  await expect(page.locator("#modern")).toHaveText("Happy");
+  await expect(page.locator("#export")).toBeEnabled();
+});
