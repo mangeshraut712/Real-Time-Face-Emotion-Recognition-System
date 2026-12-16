@@ -9,8 +9,8 @@
     />
     <link rel="icon" href="./mark.svg" />
     <title>Expression Lab · Real Time Face Emotion Recognition System</title>
-    <script type="module" crossorigin src="./assets/index-CaUy3OKL.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DZOpIl5P.css">
+    <script type="module" crossorigin src="./assets/index-Drs6UcOA.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BONwh_K5.css">
   </head>
   <body>
     <header>
@@ -26,19 +26,37 @@
             <i data-lucide="columns-2"></i>Compare models
           </button>
         </nav>
-        <button id="about"><i data-lucide="book-open"></i>Project notes</button>
+        <div class="meta">
+          <div class="local">
+            <i data-lucide="shield-check"></i>Runs on this device
+          </div>
+          <button id="about">
+            <i data-lucide="book-open"></i>Project notes
+          </button>
+        </div>
       </div>
     </header>
     <main class="wrap">
       <section class="title">
         <div>
           <div class="eyebrow">
-            <span></span>Computer vision &nbsp;/&nbsp; BE 38
+            <span></span>Interactive study &nbsp;/&nbsp; 2020–2026
           </div>
-          <h1>Facial expression analysis</h1>
+          <h1>Explore expression scores</h1>
+          <p>
+            Compare two models on synthetic portraits. Scores describe visual
+            patterns and cannot tell you how someone feels.
+          </p>
         </div>
-        <div class="local">
-          <i data-lucide="shield-check"></i>Processed on this device
+        <div class="samples" role="group" aria-label="Synthetic examples">
+          <button id="first-sample" aria-pressed="true">
+            <img src="./portrait.webp" alt="" width="60" height="60" />
+            <span>Sample 01<b>Same top label</b></span>
+          </button>
+          <button id="second-sample" aria-pressed="false">
+            <img src="./second.webp" alt="" width="60" height="60" />
+            <span>Sample 02<b>Different labels</b></span>
+          </button>
         </div>
       </section>
       <div class="grid">
@@ -118,6 +136,15 @@
               <b id="old-percent"></b>
             </div>
           </div>
+          <div class="score-order">
+            <label for="sort">Sort labels</label>
+            <select id="sort">
+              <option value="modern">2026 score</option>
+              <option value="original">2020 score</option>
+              <option value="gap">Largest gap</option>
+              <option value="name">A to Z</option>
+            </select>
+          </div>
           <div id="scores"></div>
           <button id="explain" disabled aria-haspopup="dialog">
             <i data-lucide="scan-search"></i><span>Explore heatmaps</span
@@ -126,6 +153,38 @@
           <p class="hint"><i data-lucide="info"></i><span id="hint"></span></p>
         </section>
       </div>
+      <section id="lesson" class="panel" hidden aria-labelledby="lesson-title">
+        <div>
+          <div class="eyebrow"><span></span>Reading the chart</div>
+          <h2 id="lesson-title">Where do the scores differ?</h2>
+          <div class="lesson-tools">
+            <select id="label" aria-label="Inspect label"></select>
+            <button id="largest">
+              Largest gap <i data-lucide="arrow-up-right"></i>
+            </button>
+          </div>
+        </div>
+        <div class="pairs">
+          <div>
+            <span>2026</span>
+            <div class="track"><div id="new-bar"></div></div>
+            <b id="new-score"></b>
+          </div>
+          <div>
+            <span>2020</span>
+            <div class="track old"><div id="old-bar"></div></div>
+            <b id="old-score"></b>
+          </div>
+        </div>
+        <div>
+          <strong id="gap" role="status"></strong>
+          <p>
+            The gap compares the displayed percentages. For scores marked &lt;
+            or &gt;, it uses the unrounded values. A larger gap cannot tell you
+            which model is right.
+          </p>
+        </div>
+      </section>
       <section class="timeline panel" hidden>
         <div class="result-head">
           <h2>Score history</h2>
@@ -143,7 +202,7 @@
         ></canvas>
       </section>
       <footer>
-        <span>Real Time Face Emotion Recognition System</span
+        <span>Expression Lab · Computer vision study</span
         ><span>JSPM RSCOE &nbsp; / &nbsp; 2020 → 2026</span>
       </footer>
     </main>
