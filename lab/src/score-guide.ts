@@ -13,9 +13,13 @@ export function scoreDifference(scores: Scores, index: number) {
 export function sortLabels(scores: Scores, order: string) {
   return labels
     .map((name, index) => {
-      const { modern, original, points } = scoreDifference(scores, index);
+      const { modern, original } = scoreDifference(scores, index);
       const value =
-        order === "gap" ? points : order === "original" ? original : modern;
+        order === "gap"
+          ? gapPoints(modern, original)
+          : order === "original"
+            ? original
+            : modern;
       return { name, index, value };
     })
     .sort((a, b) =>
@@ -26,7 +30,7 @@ export function sortLabels(scores: Scores, order: string) {
 
 // For ordinary scores, subtract the same one-decimal percentages the reader
 // sees. At the scale limits pct() uses inequalities, so compare raw values.
-export function displayGap(modern: number, original: number) {
+function gapPoints(modern: number, original: number) {
   const limited = [modern, original].some(
     (score) => score >= 0.9995 || (score > 0 && score < 0.0005),
   );
@@ -34,5 +38,12 @@ export function displayGap(modern: number, original: number) {
   const gap = limited
     ? Math.abs(modern - original) * 100
     : Math.abs(shown(modern) - shown(original));
-  return limited && gap > 0 && gap < 0.1 ? "<0.1" : gap.toFixed(1);
+  // Keep bounded gaps above zero and below a displayed tenth. Round other
+  // gaps before sorting so equal displayed values keep their label order.
+  return limited && gap > 0 && gap < 0.1 ? gap : Number(gap.toFixed(1));
+}
+
+export function displayGap(modern: number, original: number) {
+  const gap = gapPoints(modern, original);
+  return gap > 0 && gap < 0.1 ? "<0.1" : gap.toFixed(1);
 }

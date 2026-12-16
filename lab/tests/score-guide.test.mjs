@@ -30,3 +30,22 @@ test("displayed gaps use rounded score operands and preserve small bounds", () =
   assert.equal(displayGap(0.99996, 0.99999), "<0.1");
   assert.equal(displayGap(0, 0), "0.0");
 });
+
+test("largest gap follows the displayed difference when rounding reverses the raw order", () => {
+  const close = {
+    modern: [0.3646, 0.0196, 0.3079, 0.3079, 0, 0, 0],
+    original: [0.0194, 0.3654, 0.3076, 0.3076, 0, 0, 0],
+  };
+  assert.equal(displayGap(0.3646, 0.0194), "34.6");
+  assert.equal(displayGap(0.0196, 0.3654), "34.5");
+  assert.deepEqual(sortLabels(close, "gap").slice(0, 2), [0, 1]);
+});
+
+test("bounded gaps rank between zero and a full tenth", () => {
+  const close = {
+    modern: [0, 0.0002, 0.0011, 0.9987, 0, 0, 0],
+    original: [0, 0.0004, 0.00209, 0.99751, 0, 0, 0],
+  };
+  assert.equal(displayGap(0.0002, 0.0004), "<0.1");
+  assert.deepEqual(sortLabels(close, "gap"), [2, 3, 1, 0, 4, 5, 6]);
+});
