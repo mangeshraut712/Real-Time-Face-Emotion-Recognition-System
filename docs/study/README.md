@@ -73,7 +73,7 @@ The [initial camera](camera.json) and [canvas](endurance.json) measurements in t
 
 ## Recreate the desktop demonstrations
 
-Use a separate Python 3.11 environment with Tk support. The original pins conflict on the replay Mac. See the [source review](source-review.md) for the compatibility decision and evidence for the pinned upstream launcher. The replay harness checks that launcher's SHA-256 and replaces its camera with synthetic samples. The second command imports the preserved program from the private submission and needs a graphical session. Only run reviewed local source.
+Use a separate Python 3.11 environment with Tk support. The maintained replay uses TensorFlow 2.20.0, Keras 3.16.0 and NumPy 1.26.4. The earlier versions in the dissertation and desktop.json document the initial run. Both launchers reproduced the original displayed scores after the upgrade. See the [source review](source-review.md) for the compatibility decision and evidence for the pinned upstream launcher. The replay harness checks that launcher's SHA-256 and replaces its camera with synthetic samples. The second command imports the preserved program from the private submission and needs a graphical session. Only run reviewed local source.
 
 ```sh
 python3.11 -m venv .venv-replay
@@ -86,3 +86,13 @@ python -B scripts/replay_archive.py "../2020 submission/BE-B 38 Code and Manual(
 ```
 
 The reference and Tkinter replays use the original Keras weights. The historical batch test deliberately keeps the period geometry while using the converted model. No original April 2020 runtime freeze or private launcher was found. The saved manual, screenshots and hash matches establish provenance only to the extent described in the review. The three other prototypes were traced statically to avoid records changing or personal images leaving the machine.
+
+### Check the deployed model against the maintained replay
+
+The same check runs in GitHub Actions on Python 3.11. It uses only the two bundled synthetic images at widths of 300 and 640 pixels. For each detected crop it compares all seven Keras scores with the deployed mini-XCEPTION ONNX file at absolute and relative tolerances of 1e-5. The check needs no historical launcher, private files, camera or display.
+
+```sh
+python -m pip install -r requirements-replay.txt -r requirements-evaluation.txt
+python -m pip check
+python scripts/verify_replay.py
+```

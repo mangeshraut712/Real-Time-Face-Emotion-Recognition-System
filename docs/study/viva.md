@@ -30,7 +30,7 @@ The dated terminal screenshot, two-window output, manual and pretrained HDF5 che
 Its SHA-256 matches the public Arriaga artifact. A filename or a later training log cannot establish who trained those bytes.
 
 **3. Why did you adjust Keras?**
-The saved Keras 2.12 and TensorFlow 2.13 requirements conflict on the replay machine. Keras 2.13.1 allowed both programs to load the original checkpoint. The April environment is unknown.
+The saved Keras 2.12 and TensorFlow 2.13 requirements conflict on the replay machine. The initial replay used Keras 2.13.1. We then verified both launchers with Keras 3.16.0 and TensorFlow 2.20.0. The displayed scores matched. The April environment is unknown.
 
 **4. What did replay reveal?**
 The preserved desktop program showed the previous scores on a blank frame. Its canvas item count rose from one to three. The new program clears the current prediction when a usable face disappears.

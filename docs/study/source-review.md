@@ -7,8 +7,12 @@ This index groups contiguous line ranges by function. It covers the four main Py
 1. Printed page 48 of the report shows the April 2020 command. The local README and the [October 2019 upstream README](https://github.com/omar178/Emotion-recognition/blob/e30a7e802e9ab55e83393e024d9b317d4f465698/README.md) have identical SHA-256 hashes beginning 1bb7d26010ae. Both name real_time_video.py. The saved instructions also quote 66% from a separate evaluation.
 2. The [period launcher](https://github.com/omar178/Emotion-recognition/blob/e30a7e802e9ab55e83393e024d9b317d4f465698/real_time_video.py) is identical in October 2019 and the February 2020 revision 42256823. It opens separate windows named your_face and Probabilities, matching the report. Its 300-pixel resize and unusual box ordering are part of that reference. The hash match on the manual cannot establish the exact local Python file used in April.
 3. The saved June 2024 Python files use a Tkinter interface, 640-pixel frames and true area ordering. The environment notes identify Python 3.11.0. They also contain DeepFace documentation for version 0.0.92. That package does not appear in the saved webcam script.
-4. The saved requirements pin Keras 2.12.0 and TensorFlow 2.13.0. A clean resolver rejected those pins together. The Mac TensorFlow dependency requires Keras at least 2.13.1 and below 2.14. Replay kept Python 3.11.0, TensorFlow 2.13.0 and NumPy 1.23.5, with Keras 2.13.1, OpenCV 4.11 and a Tk-capable interpreter.
+4. The saved requirements pin Keras 2.12.0 and TensorFlow 2.13.0. A clean resolver rejected those pins together. The Mac TensorFlow dependency requires Keras at least 2.13.1 and below 2.14. The initial replay kept Python 3.11.0, TensorFlow 2.13.0 and NumPy 1.23.5, with Keras 2.13.1, OpenCV 4.11 and a Tk-capable interpreter.
 5. The local FER folder contains the Goodfellow reference. The saved training log has two rows, with validation accuracy about 38.74% and 39.18%. The nine later Keras checkpoints and filenames do not establish the origin or test accuracy of the 2019 HDF5. [Hash evidence](../engineering.md) links that file to Arriaga.
+
+### Replay after the dependency upgrade
+
+The maintained environment uses Python 3.11, TensorFlow 2.20.0, Keras 3.16.0 and NumPy 1.26.4. The period launcher reproduced [the saved reference](reference.json) exactly. For [the desktop run](desktop.json), only the three upgraded package version fields changed. Both programs and the HDF5 checkpoint remained unchanged. Follow the [current installation instructions](README.md#recreate-the-desktop-demonstrations) when reproducing this study.
 
 ## Submitted-code lineage
 
