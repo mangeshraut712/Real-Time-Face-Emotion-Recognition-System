@@ -301,7 +301,9 @@ test("freeze ends camera capture and discards the snapshot when closed", async (
   await expect(page.locator("#modern")).toHaveText("Happy");
 });
 
-test("rejecting an upload clears the previous preview and its export", async ({ page }) => {
+test("rejecting an upload clears the previous preview and its export", async ({
+  page,
+}) => {
   await page.goto("/");
   await expect(page.locator("#modern")).toHaveText("Happy");
   await page.locator("#file").setInputFiles({
@@ -315,4 +317,38 @@ test("rejecting an upload clears the previous preview and its export", async ({ 
   await page.locator("#demo").click();
   await expect(page.locator("#modern")).toHaveText("Happy");
   await expect(page.locator("#export")).toBeEnabled();
+});
+
+test("example comparison follows the selected label and leaves exports unchanged", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator("#second-sample").click();
+  await expect(page.locator("#second-sample")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.locator("#compare")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.locator("#lesson")).toBeVisible();
+  const before = await result(page);
+  const { modern, original } = before.samples[0];
+  await page.locator("#label").selectOption({ label: "Neutral" });
+  const points = Math.abs(modern[6] - original[6]) * 100;
+  await expect(page.locator("#gap")).toContainText(
+    "Neutral · " + points.toFixed(1),
+  );
+  await page.locator("#largest").click();
+  await expect(page.locator("#label")).toHaveValue("3");
+  await page.locator("#sort").selectOption("name");
+  await expect(page.locator(".score").first()).toHaveCSS("order", "0");
+  await expect(page.locator("#sort")).toHaveValue("name");
+  expect(await result(page)).toEqual(before);
+  await page.locator("#first-sample").click();
+  await expect(page.locator("#source")).toHaveText("Demo 1 / 2");
+  await expect(page.locator("#gap")).toContainText("<0.1");
+  await page.locator("#analysis").click();
+  await expect(page.locator("#sort")).toHaveValue("modern");
 });

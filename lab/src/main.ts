@@ -2,6 +2,7 @@ import { explore } from "./heatmap.ts";
 import { stability, type Scores } from "./experiment.ts";
 import { renderStudy } from "./study.ts";
 import "./style.css";
+import { sortLabels, scoreDifference } from "./score-guide.ts";
 import {
   createIcons,
   ScanSearch,
@@ -77,6 +78,11 @@ type Sample = {
   original: number[];
 };
 const history: Sample[] = [];
+const sort = el<HTMLSelectElement>("#sort");
+const label = el<HTMLSelectElement>("#label");
+const examples = [el("#first-sample"), el("#second-sample")];
+labels.forEach((item, i) => label.add(new Option(item, String(i))));
+let followLargest = true;
 const rows = labels.map((label) => {
   const row = document.createElement("div");
   row.className = "score";
@@ -133,7 +139,7 @@ function plot() {
   const ctx = chart.getContext("2d")!;
   for (const key of ["original", "modern"] as const) {
     ctx.beginPath();
-    ctx.strokeStyle = key === "modern" ? "#5046eb" : "#c65322";
+    ctx.strokeStyle = key === "modern" ? "#087968" : "#c65322";
     ctx.lineWidth = 3;
     history.forEach((sample, i) =>
       ctx.lineTo(
@@ -150,6 +156,23 @@ const pct = (score: number) =>
     : score > 0 && score < 0.0005
       ? "<0.1%"
       : (score * 100).toFixed(1) + "%";
+function updateGuide() {
+  // Only the two built-in examples participate in this exercise.
+  const reading = source === "demo" ? current?.reading : undefined;
+  el("#lesson").hidden = !reading;
+  if (!reading) return;
+  if (followLargest) label.selectedIndex = sortLabels(reading, "gap")[0];
+  const index = label.selectedIndex;
+  const { modern, original, points } = scoreDifference(reading, index);
+  el("#new-score").textContent = pct(modern);
+  el("#old-score").textContent = pct(original);
+  el("#new-bar").style.width = modern * 100 + "%";
+  el("#old-bar").style.width = original * 100 + "%";
+  const amount = points > 0 && points < 0.05 ? "<0.1" : points.toFixed(1);
+  el("#gap").textContent =
+    labels[index] + " · " + amount + " percentage points";
+}
+
 function render() {
   const r = current?.reading;
   const status = current
@@ -182,10 +205,15 @@ function render() {
       ? "Keep one face in view to see scores."
       : compare
         ? "Both models use the same detection. A higher score does not establish higher accuracy."
-        : "Scores describe facial patterns. They cannot tell you how someone feels.";
+        : "Each bar shows one label’s share of the model output. The seven scores total 100% before rounding.";
+  const isExample = source === "demo";
+  el(".score-order").hidden = !isExample;
+  sort.disabled = !r;
+  const order = r ? sortLabels(r, isExample ? sort.value : "modern") : [];
+  updateGuide();
   rows.forEach((row, i) => {
     row.classList.toggle("best", !!r && best(r.modern) === i);
-    row.style.order = String(r ? -Math.round(r.modern[i] * 100000) : i);
+    row.style.order = String(r ? order.indexOf(i) : i);
     (["modern", "original"] as const).forEach((key, j) => {
       const score = r?.[key][i];
       row.querySelectorAll("b")[j].textContent =
@@ -194,6 +222,8 @@ function render() {
         (score ?? 0) * 100 + "%";
     });
   });
+  // Match the visual order in the accessibility tree for static exercises.
+  if (isExample && r) el("#scores").append(...order.map((i) => rows[i]));
   draw(r?.face);
   explain.disabled = !r;
   explain.querySelector("span")!.textContent =
@@ -233,6 +263,12 @@ function change(next: typeof source) {
     stopped: "Camera off",
   }[source];
   el("#next").hidden = source !== "demo";
+  examples.forEach((button, i) =>
+    button.setAttribute(
+      "aria-pressed",
+      String(source === "demo" && Number(alternate) === i),
+    ),
+  );
   if (source === "demo")
     el("#source").textContent = alternate ? "Demo 2 / 2" : "Demo 1 / 2";
   el(".source").classList.toggle("live", live);
@@ -372,6 +408,8 @@ el("#start").onclick = async () => {
 };
 el("#stop").onclick = () => change("stopped");
 el("#demo").onclick = () => {
+  sort.value = "modern";
+  followLargest = true;
   alternate = false;
   void show();
 };
@@ -402,7 +440,33 @@ el("#marks").onclick = () => {
   el("#marks").setAttribute("aria-pressed", String(marks));
   draw(current?.reading?.face);
 };
-el("#analysis").onclick = () => mode(false);
+examples.forEach((button, i) => {
+  button.onclick = () => {
+    const reload = source !== "demo" || alternate !== Boolean(i);
+    alternate = Boolean(i);
+    followLargest = true;
+    sort.value = "gap";
+    if (reload) void show();
+    mode(true);
+  };
+});
+sort.onchange = () => {
+  if (sort.value === "original" || sort.value === "gap") mode(true);
+  else render();
+};
+label.onchange = () => {
+  followLargest = false;
+  updateGuide();
+};
+el("#largest").onclick = () => {
+  followLargest = true;
+  sort.value = "gap";
+  mode(true);
+};
+el("#analysis").onclick = () => {
+  if (sort.value !== "name") sort.value = "modern";
+  mode(false);
+};
 el("#compare").onclick = () => mode(true);
 el("#about").onclick = () => notes.showModal();
 el("#close").onclick = () => notes.close();
