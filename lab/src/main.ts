@@ -2,7 +2,7 @@ import { explore } from "./heatmap.ts";
 import { stability, type Scores } from "./experiment.ts";
 import { renderStudy } from "./study.ts";
 import "./style.css";
-import { sortLabels, scoreDifference } from "./score-guide.ts";
+import { sortLabels, scoreDifference, displayGap } from "./score-guide.ts";
 import {
   createIcons,
   ScanSearch,
@@ -165,12 +165,12 @@ function updateGuide() {
   if (!reading) return;
   if (followLargest) label.selectedIndex = sortLabels(reading, "gap")[0];
   const index = label.selectedIndex;
-  const { modern, original, points } = scoreDifference(reading, index);
+  const { modern, original } = scoreDifference(reading, index);
   el("#new-score").textContent = pct(modern);
   el("#old-score").textContent = pct(original);
   el("#new-bar").style.width = modern * 100 + "%";
   el("#old-bar").style.width = original * 100 + "%";
-  const amount = points > 0 && points < 0.05 ? "<0.1" : points.toFixed(1);
+  const amount = displayGap(modern, original);
   el("#gap").textContent =
     label.selectedOptions[0].text + " · " + amount + " percentage points";
 }
@@ -211,11 +211,12 @@ function render() {
   const isExample = source === "demo";
   el(".score-order").hidden = !isExample;
   sort.disabled = !r;
-  const order = r ? sortLabels(r, isExample ? sort.value : "modern") : [];
+  const order = r
+    ? sortLabels(r, isExample ? sort.value : "modern")
+    : rows.map((_, index) => index);
   updateGuide();
   rows.forEach((row, i) => {
     row.classList.toggle("best", !!r && best(r.modern) === i);
-    row.style.order = String(r ? order.indexOf(i) : i);
     (["modern", "original"] as const).forEach((key, j) => {
       const score = r?.[key][i];
       row.querySelectorAll("b")[j].textContent =
@@ -224,13 +225,14 @@ function render() {
         (score ?? 0) * 100 + "%";
     });
   });
-  // Match the visual order in the accessibility tree for static exercises.
-  if (isExample && r) {
-    const sorted = [...rows].sort(
-      (a, b) => Number(a.style.order) - Number(b.style.order),
-    );
-    el("#scores").append(...sorted);
-  }
+  // One DOM order serves both visual and screen-reader navigation. Only move
+  // displaced rows so successive frames with stable rankings are inexpensive.
+  const scores = el("#scores");
+  order.forEach((index, position) => {
+    const row = rows.at(index);
+    const currentRow = scores.children.item(position);
+    if (row && currentRow !== row) scores.insertBefore(row, currentRow);
+  });
   draw(r?.face);
   explain.disabled = !r;
   explain.querySelector("span")!.textContent =

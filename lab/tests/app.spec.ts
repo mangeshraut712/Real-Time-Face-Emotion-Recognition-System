@@ -338,14 +338,17 @@ test("example comparison follows the selected label and leaves exports unchanged
   const before = await result(page);
   const { modern, original } = before.samples[0];
   await page.locator("#label").selectOption({ label: "Neutral" });
-  const points = Math.abs(modern[6] - original[6]) * 100;
+  const points = Math.abs(
+    Number((modern[6] * 100).toFixed(1)) -
+      Number((original[6] * 100).toFixed(1)),
+  );
   await expect(page.locator("#gap")).toContainText(
     "Neutral · " + points.toFixed(1),
   );
   await page.locator("#largest").click();
   await expect(page.locator("#label")).toHaveValue("3");
   await page.locator("#sort").selectOption("name");
-  await expect(page.locator(".score").first()).toHaveCSS("order", "0");
+  await expect(page.locator(".score > span").first()).toHaveText("Angry");
   await expect(page.locator("#sort")).toHaveValue("name");
   expect(await result(page)).toEqual(before);
   await page.locator("#first-sample").click();
@@ -355,4 +358,38 @@ test("example comparison follows the selected label and leaves exports unchanged
   await expect(page.locator("#sort")).toHaveValue("modern");
   await expect(page.locator("#old-bar")).toBeVisible();
   await expect(page.locator(".results .summary.old")).toBeHidden();
+});
+
+test("switching away from a sorted example keeps the DOM and visual order aligned", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator("#lesson")).toBeVisible();
+  await page.locator("#sort").selectOption("name");
+  const items = page.locator(".score > span");
+  await expect(items.first()).toHaveText("Angry");
+  await page.locator("#file").setInputFiles("lab/public/portrait.webp");
+  await expect(page.locator("#lesson")).toBeHidden();
+  await expect(items.first()).toHaveText("Happy");
+  const tops = await items.evaluateAll((nodes) =>
+    nodes.map((node) => node.getBoundingClientRect().top),
+  );
+  expect(tops).toEqual([...tops].sort((a, b) => a - b));
+  await page
+    .locator("#file")
+    .setInputFiles({
+      name: "invalid.jpg",
+      mimeType: "image/jpeg",
+      buffer: Buffer.from("bad"),
+    });
+  await expect(page.locator("#modern")).toHaveText("Stopped");
+  await expect(items).toHaveText([
+    "Angry",
+    "Disgust",
+    "Fear",
+    "Happy",
+    "Sad",
+    "Surprised",
+    "Neutral",
+  ]);
 });

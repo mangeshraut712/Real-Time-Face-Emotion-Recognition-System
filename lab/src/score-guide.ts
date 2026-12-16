@@ -23,3 +23,16 @@ export function sortLabels(scores: Scores, order: string) {
     )
     .map(({ index }) => index);
 }
+
+// For ordinary scores, subtract the same one-decimal percentages the reader
+// sees. At the scale limits pct() uses inequalities, so compare raw values.
+export function displayGap(modern: number, original: number) {
+  const limited = [modern, original].some(
+    (score) => score >= 0.9995 || (score > 0 && score < 0.0005),
+  );
+  const shown = (score: number) => Number((score * 100).toFixed(1));
+  const gap = limited
+    ? Math.abs(modern - original) * 100
+    : Math.abs(shown(modern) - shown(original));
+  return limited && gap > 0 && gap < 0.1 ? "<0.1" : gap.toFixed(1);
+}
