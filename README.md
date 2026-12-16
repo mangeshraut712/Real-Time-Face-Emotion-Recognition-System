@@ -1,12 +1,12 @@
 # Real Time Face Emotion Recognition System
 
-**[Open the live website ↗](https://mangeshraut712.github.io/Real-Time-Face-Emotion-Recognition-System/)** · [2020 vs 2026](#2020-vs-2026) · [Test results](#test-results) · [Run locally](#run-locally) · [Project resources](#project-resources)
+**[Open the live website ↗](https://mangeshraut712.github.io/Real-Time-Face-Emotion-Recognition-System/)** · **[Try the heatmaps ↗](https://mangeshraut712.github.io/Real-Time-Face-Emotion-Recognition-System/#experiment)** · [2020 vs 2026](#2020-vs-2026) · [Test results](#test-results) · [Run locally](#run-locally) · [Project resources](#project-resources)
 
 **Expression Lab** revisits Group 38’s 2019–20 Computer Engineering project at JSPM RSCOE. Run the original mini-XCEPTION model and the newer MobileFaceNet model side by side on the same face. Everything runs in your browser. The two built-in portraits work without a camera, account or API key.
 
-[![Live comparison on Demo 2. MobileFaceNet ranks Happy at 98.0% and mini-XCEPTION ranks Neutral at 36.5%.](docs/screenshots/live-comparison.png)](https://mangeshraut712.github.io/Real-Time-Face-Emotion-Recognition-System/)
+[![Demo 2 with a mask beside the mouth. Two heatmaps show opposite effects of hiding different parts of the face.](docs/screenshots/occlusion.png)](https://mangeshraut712.github.io/Real-Time-Face-Emotion-Recognition-System/#experiment)
 
-*Try this example on the [live site](https://mangeshraut712.github.io/Real-Time-Face-Emotion-Recognition-System/). Select **Compare models** and use the arrow beside **Demo** to switch to the second synthetic portrait. The models share a face detector and disagree on the leading label.*
+**What changes the prediction?** [Open Demo 2 with heatmaps](https://mangeshraut712.github.io/Real-Time-Face-Emotion-Recognition-System/#experiment). Hiding one patch beside the mouth drops MobileFaceNet’s Happy score from **98.04% to 5.51%**. Its leading label changes to Neutral. The older model already ranked Neutral first. Drag the mask, choose another label or jump to the next change. [Inspect all 81 trials](docs/study/engineering-audit.md#occlusion-experiment).
 
 **Benchmark at a glance.** On 3,589 FER2013 images, the browser’s newer pipeline scored **52.35%** accuracy against **47.81%** for the earlier model. On whole crops without alignment, the earlier model led. [See why the ranking changes](#test-results).
 
@@ -14,10 +14,15 @@
 
 1. **Choose an input.** Use a demo portrait, open a JPEG, PNG or WebP up to 16 MiB, or select **Start camera** and grant permission. Keep one consenting person in view.
 2. **Compare predictions.** Toggle the box and landmarks with the overlay button. Switch between **Analysis** and **Compare models**. Open **Project notes** to explore four experiments and the results for each expression.
-3. **Save or clear the session.** Stop the camera or hide the tab to release it. **Export** saves up to 300 scored frames as JSON with both score vectors, class order and timings. **Reset** clears the history and returns to Demo 1.
+3. **Test a prediction.** Choose **Explore heatmaps** or **Freeze & explore heatmaps**. Freezing stops the camera. Both classifiers rescore the same 81 masked variants. **Export data** saves the experiment separately. Close the dialog to discard its snapshot.
+4. **Save or clear the session.** Stop the camera or hide the tab to release it. **Export** saves up to 300 scored frames as JSON with both score vectors, class order and timings. **Reset** clears the history and returns to Demo 1.
 
 <details>
-<summary><strong>Mobile screenshots · Analysis and Project notes</strong></summary>
+<summary><strong>More screenshots · Compare models, mobile analysis and Project notes</strong></summary>
+
+[![Live comparison on Demo 2. MobileFaceNet ranks Happy at 98.0% and mini-XCEPTION ranks Neutral at 36.5%.](docs/screenshots/live-comparison.png)](https://mangeshraut712.github.io/Real-Time-Face-Emotion-Recognition-System/)
+
+*Try this example on the [live site](https://mangeshraut712.github.io/Real-Time-Face-Emotion-Recognition-System/). Select **Compare models** and use the arrow beside **Demo** to switch to the second synthetic portrait. The models share a face detector and disagree on the leading label.*
 
 <p align="center">
   <img src="docs/screenshots/live-mobile.png" width="300" alt="Mobile analysis view with a synthetic portrait, face landmarks, camera controls and seven scores">
@@ -40,7 +45,7 @@
 | Multiple faces | The reference selects one candidate | Scores appear only for exactly one usable detection |
 | Classifier | Pretrained mini-XCEPTION checkpoint in HDF5 | The original weights converted to ONNX plus MobileFaceNet trained with Progressive Teacher |
 | Model input | 64 × 64 grayscale crop scaled to [0, 1] | Original branch keeps the grayscale crop. Modern branch aligns the eyes, nose and mouth to 112 × 112 RGB scaled to [−1, 1] |
-| Output | Face box, leading label and seven bars in two windows | Paired scores, optional overlay, live history and JSON export |
+| Output | Face box, leading label and seven bars in two windows | Paired scores, overlay, 16-frame agreement and label changes, interactive heatmaps and JSON export |
 | Evaluation | Report screenshots and a working demonstration. The submission lacked a reproducible labeled test split | Historical replay, paired tests on 3,589 images, two new training runs and camera checks |
 | Distribution | Desktop source, manual and checkpoint | [GitHub Pages](https://mangeshraut712.github.io/Real-Time-Face-Emotion-Recognition-System/), a downloadable build from CI and the preserved Python tools |
 
@@ -105,7 +110,7 @@ The CNN missed all 55 Disgust examples. The dataset lacks participant identifier
 | [Local synthetic stream](docs/study/synthetic.json) | 2,167 responses in 180 seconds, 12.04 per second. The stream stopped and released. |
 | [Public website](https://mangeshraut712.github.io/Real-Time-Face-Emotion-Recognition-System/) | Chrome processed 366 frames in 30 seconds with Compare models selected. Both models returned scores on 365 frames. The camera released on stop. |
 
-The live check also covered demo switching, image selection, JSON export, permission denial, reset and mobile layouts. Worker response rates include skipped classifications. They measure throughput on the test computer.
+The physical camera trial preceded the heatmap update. Automated tests use a synthetic camera stream for the freeze and cleanup checks. The live check also covered demo switching, image selection, JSON export, permission denial, reset and mobile layouts. Worker response rates include skipped classifications. They measure throughput on the test computer.
 
 ## Run locally
 
@@ -127,7 +132,7 @@ npx playwright install --only-shell chromium
 npm run test:browser
 ```
 
-[GitHub Actions](https://github.com/mangeshraut712/Real-Time-Face-Emotion-Recognition-System/actions/workflows/ci.yml) builds the **expression-lab** artifact and checks the Keras model against the deployed ONNX weights. [GitHub Pages](https://github.com/mangeshraut712/Real-Time-Face-Emotion-Recognition-System/actions/runs/49761530905) serves the [gh-pages branch](https://github.com/mangeshraut712/Real-Time-Face-Emotion-Recognition-System/tree/gh-pages). Publish the complete contents of `dist/` at the branch root and retain `.nojekyll`. Keep the source checkout, Python services, training data and private archives off the web host.
+[GitHub Actions](https://github.com/mangeshraut712/Real-Time-Face-Emotion-Recognition-System/actions/workflows/ci.yml) builds the **expression-lab** artifact and checks the Keras model against the deployed ONNX weights. [GitHub Pages](https://mangeshraut712.github.io/Real-Time-Face-Emotion-Recognition-System/) serves the [gh-pages branch](https://github.com/mangeshraut712/Real-Time-Face-Emotion-Recognition-System/tree/gh-pages). Publish the complete contents of `dist/` at the branch root and retain `.nojekyll`. Keep the source checkout, Python services, training data and private archives off the web host.
 
 ## Project resources
 
@@ -136,10 +141,11 @@ npm run test:browser
 | 2019–20 submission | [Original group paper](docs/research_paper.pdf) · [Page-by-page review](docs/study/archive-review.md) · [Code, manual and prototypes](docs/study/source-review.md) |
 | 2026 research | [Dissertation](docs/study/dissertation.pdf) · [Research manuscript](docs/study/paper.pdf) · [Reproduce the study](docs/study/README.md) |
 | Presentation | [Defense slides with speaker notes](docs/study/defense.pptx) · [Viva questions and demo guide](docs/study/viva.md) |
+| Project review | [Source credits, design diagrams, acceptance tests and SPPU requirements](docs/study/engineering-audit.md) · [Demo 2 data](docs/study/occlusion-demo.json) |
 | Engineering | [Architecture and model sources](docs/engineering.md) · [Initial synthetic pilot](docs/engineering-report.pdf) · [Deployment runbook](docs/runbook.md) |
 
 ## Credits
 
-The original group included Shriraj Hagawane, Pradip Kakade, Mangesh Raut and Tejas Gosavi, guided by Prof. Dr. Makarand Shahade. The archived manual credits [Omar's example](https://github.com/omar178/Emotion-recognition) and [Octavio Arriaga's project](https://github.com/oarriaga/face_classification). The new models come from [OpenCV Zoo](https://github.com/opencv/opencv_zoo). The browser uses [ONNX Runtime Web](https://onnxruntime.ai/docs/get-started/with-javascript/web.html). The two synthetic portraits were generated with OpenAI image generation.
+The [engineering review](docs/study/engineering-audit.md) traces the archived model, the activity prototype’s 16-frame window and the new code. The original group included Shriraj Hagawane, Pradip Kakade, Mangesh Raut and Tejas Gosavi, guided by Prof. Dr. Makarand Shahade. The archived manual credits [Omar's example](https://github.com/omar178/Emotion-recognition) and [Octavio Arriaga's project](https://github.com/oarriaga/face_classification). The newer detector and classifier come from [OpenCV Zoo](https://github.com/opencv/opencv_zoo). The browser uses [ONNX Runtime Web](https://onnxruntime.ai/docs/get-started/with-javascript/web.html). The two synthetic portraits were generated with OpenAI image generation.
 
 Original code is [MIT licensed](LICENSE). See the [model notices](lab/public/weights/NOTICE.txt) and [dependency licenses](lab/public/licenses/) for separate terms.

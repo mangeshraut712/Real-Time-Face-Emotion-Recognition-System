@@ -1,7 +1,12 @@
+import { explore } from "./heatmap.ts";
+import { stability, type Scores } from "./experiment.ts";
 import { renderStudy } from "./study.ts";
 import "./style.css";
 import {
   createIcons,
+  ScanSearch,
+  Focus,
+  ArrowUpRight,
   ScanFace,
   Columns2,
   BookOpen,
@@ -20,6 +25,9 @@ import { labels, type Analysis, type Face } from "./vision.ts";
 
 createIcons({
   icons: {
+    ScanSearch,
+    Focus,
+    ArrowUpRight,
     ScanFace,
     Columns2,
     BookOpen,
@@ -55,7 +63,11 @@ let id = 0,
 let stream: MediaStream | undefined,
   url: string | undefined,
   timer = 0;
-let alternate = false;
+let openExperiment = location.hash === "#experiment";
+let alternate = openExperiment;
+const recent: Scores[] = [];
+const explain = el<HTMLButtonElement>("#explain");
+
 let source: "demo" | "image" | "camera" | "stopped" = "demo";
 let epoch = 0;
 type Sample = {
@@ -109,6 +121,9 @@ function draw(face?: Face) {
   }
 }
 function plot() {
+  const summary = el("#stability");
+  summary.textContent = stability(recent);
+  summary.hidden = !summary.textContent;
   el(".timeline").hidden = history.length < 2;
   if (history.length < 2) return;
   el("#history-count").textContent = history.length + " scored frames";
@@ -180,6 +195,9 @@ function render() {
     });
   });
   draw(r?.face);
+  explain.disabled = !r;
+  explain.querySelector("span")!.textContent =
+    source === "camera" ? "Freeze & explore heatmaps" : "Explore heatmaps";
   save.disabled = !history.length;
   plot();
 }
@@ -223,7 +241,10 @@ function change(next: typeof source) {
   video.hidden = !live;
   photo.hidden = live || stopped;
   if (photo.hidden) photo.removeAttribute("src");
-  if (!stopped) history.length = 0;
+  if (!stopped) {
+    history.length = 0;
+    recent.length = 0;
+  }
   current = undefined;
   notice();
   render();
@@ -275,8 +296,16 @@ worker.onmessage = ({ data }) => {
       original,
     });
     if (history.length > 300) history.shift();
-  }
+    if (source === "camera") {
+      recent.push({ modern, original });
+      if (recent.length > 16) recent.shift();
+    }
+  } else recent.length = 0;
   render();
+  if (openExperiment) {
+    openExperiment = false;
+    if (source === "demo" && current.reading) explain.click();
+  }
   if (source === "camera") {
     const token = id;
     timer = window.setTimeout(() => frame(token), Math.max(0, 80 - current.ms));
@@ -302,6 +331,16 @@ async function show(file?: File) {
       fail("Cannot decode the image. Choose a JPEG, PNG or WebP file.");
   }
 }
+explain.onclick = () => {
+  if (!current?.reading) return;
+  const live = source === "camera";
+  const snapshot = createImageBitmap(live ? video : photo, {
+    resizeWidth: overlay.width,
+    resizeHeight: overlay.height,
+  });
+  if (live) change("stopped");
+  void explore(snapshot, base);
+};
 el("#start").onclick = async () => {
   const token = change("camera");
   if (!navigator.mediaDevices?.getUserMedia) {

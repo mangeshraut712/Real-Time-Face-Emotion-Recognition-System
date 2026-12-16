@@ -118,6 +118,10 @@
             </div>
           </div>
           <div id="scores"></div>
+          <button id="explain" disabled aria-haspopup="dialog">
+            <i data-lucide="scan-search"></i><span>Explore heatmaps</span
+            ><i data-lucide="arrow-up-right"></i>
+          </button>
           <p class="hint"><i data-lucide="info"></i><span id="hint"></span></p>
         </section>
       </div>
@@ -130,6 +134,7 @@
           Highest score per frame · <span class="key">2026</span> &nbsp;
           <span class="key baseline">2020</span>
         </p>
+        <p id="stability" hidden></p>
         <canvas
           id="chart"
           role="img"
@@ -141,6 +146,87 @@
         ><span>JSPM RSCOE &nbsp; / &nbsp; 2020 → 2026</span>
       </footer>
     </main>
+    <dialog id="experiment" aria-labelledby="lab-title">
+      <div class="result-head">
+        <div>
+          <div class="eyebrow"><span></span>Occlusion experiment</div>
+          <h2 id="lab-title">Which regions change the score?</h2>
+        </div>
+        <button id="dismiss" aria-label="Close experiment">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <p class="ex-intro">
+        Tap or drag the mask on any face. Both models score the same hidden
+        region, with detection and alignment held fixed.
+      </p>
+      <div class="ex-tools">
+        <label
+          >Track
+          <select id="target"></select
+        ></label>
+        <button id="strongest" disabled>
+          <i data-lucide="focus"></i>Largest change
+        </button>
+        <button id="flip" disabled>
+          <i data-lucide="chevron-right"></i>Next label flip
+        </button>
+        <button id="save-map" disabled>
+          <i data-lucide="download"></i>Export data
+        </button>
+      </div>
+      <div class="ex-cards">
+        <section>
+          <h3>Masked input</h3>
+          <canvas
+            width="420"
+            height="420"
+            aria-label="Choose a mask location with arrow keys or pointer"
+            tabindex="0"
+          ></canvas>
+          <div class="ex-info">
+            <strong id="mask-index"></strong
+            ><small>25% of face width and height</small>
+          </div>
+        </section>
+        <section>
+          <h3>2020 · mini-XCEPTION</h3>
+          <canvas
+            width="420"
+            height="420"
+            aria-label="Earlier model score changes"
+          ></canvas>
+          <div class="ex-info"></div>
+        </section>
+        <section>
+          <h3>2026 · MobileFaceNet</h3>
+          <canvas
+            width="420"
+            height="420"
+            aria-label="Modern model score changes"
+          ></canvas>
+          <div class="ex-info"></div>
+        </section>
+      </div>
+      <div class="ex-key">
+        <span>Score drops</span><i></i><span>Score rises</span
+        ><span id="ex-scale"></span>
+      </div>
+      <progress
+        id="scan-progress"
+        value="0"
+        max="81"
+        aria-label="Masks evaluated"
+      ></progress>
+      <p role="status" id="insight"></p>
+      <p class="ex-foot">
+        Select a label to redraw both maps. Next label flip jumps to a mask that
+        changes a leading label. The brightest colors show the largest changes
+        on a shared scale. The gray mask tests model sensitivity. It cannot
+        reveal a person’s feelings. The snapshot stays in this tab until you
+        close the experiment.
+      </p>
+    </dialog>
     <dialog id="notes">
       <div class="result-head">
         <h2>Project notes</h2>

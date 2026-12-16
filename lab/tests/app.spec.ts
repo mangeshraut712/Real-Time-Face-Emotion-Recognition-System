@@ -182,3 +182,121 @@ test("benchmark changes protocols and identifies recall gaps", async ({
   ).toHaveText("0.00%");
   await expect(page.locator("#period")).toHaveText("31.46%");
 });
+
+test("occlusion scans a fixed face, redraws shared labels and exports only numeric scores and protocol", async ({
+  page,
+}) => {
+  await page.goto("/#experiment");
+  const dialog = page.locator("#experiment");
+  await expect(dialog).toBeVisible();
+  const save = page.locator("#save-map");
+  await expect(save).toBeEnabled({ timeout: 25000 });
+  const d = page.waitForEvent("download");
+  await save.click();
+  const run = JSON.parse(await readFile(await (await d).path(), "utf8"));
+  expect(Object.keys(run).sort()).toEqual([
+    "baseline",
+    "fill",
+    "grid",
+    "labels",
+    "masks",
+    "models",
+    "patchFraction",
+  ]);
+  expect(run.masks.length).toBe(81);
+  expect(run.masks[80].offset).toEqual({ x: 0.75, y: 0.75 });
+  expect(run.baseline.modern[3]).toBeGreaterThan(0.9);
+  for (const sample of [run.baseline, ...run.masks]) {
+    for (const key of ["original", "modern"]) {
+      expect(sample[key]).toHaveLength(7);
+      expect(
+        sample[key].reduce((a: number, b: number) => a + b, 0),
+      ).toBeCloseTo(1, 5);
+    }
+  }
+  const first = dialog.locator("canvas").first();
+  await first.click({ position: { x: 20, y: 20 } });
+  await expect(page.locator("#mask-index")).toHaveText("Mask 1 / 81");
+  await first.press("ArrowRight");
+  await expect(page.locator("#mask-index")).toHaveText("Mask 2 / 81");
+  await page.locator("#target").selectOption({ label: "Neutral" });
+  await expect(page.locator("#insight")).toContainText("Neutral");
+  const strongest = run.masks.map((row: Record<string, number[]>) =>
+    Math.max(
+      ...["modern", "original"].map((k) =>
+        Math.abs(row[k][6] - run.baseline[k][6]),
+      ),
+    ),
+  );
+  await expect(page.locator("#mask-index")).toHaveText(
+    "Mask " + (strongest.indexOf(Math.max(...strongest)) + 1) + " / 81",
+  );
+  await page.locator("#flip").click();
+  const ix =
+    Number((await page.locator("#mask-index").innerText()).split(" ")[1]) - 1;
+  const top = (s: number[]) => s.indexOf(Math.max(...s));
+  expect(
+    ["original", "modern"].some(
+      (k) => top(run.masks[ix][k]) !== top(run.baseline[k]),
+    ),
+  ).toBe(true);
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 810 });
+    expect(await dialog.evaluate((n) => n.scrollWidth <= n.clientWidth)).toBe(
+      true,
+    );
+  }
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await page.locator("#explain").click();
+  await page.locator("#dismiss").click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator("#modern")).toHaveText("Happy");
+});
+
+test("freeze ends camera capture and discards the snapshot when closed", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const img = new Image();
+      img.src = "./portrait.webp";
+      await img.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = 720;
+      canvas.height = 480;
+      const draw = () =>
+        canvas.getContext("2d")!.drawImage(img, 0, 0, 720, 480);
+      const stream = canvas.captureStream(15);
+      const timer = setInterval(
+        () => (stream.active ? draw() : clearInterval(timer)),
+        65,
+      );
+      Object.assign(window, { testStream: stream });
+      return stream;
+    };
+  });
+  await page.goto("/");
+  await page.locator("#start").click();
+  await expect(page.locator("#stability")).toContainText("Models agree");
+  await page.locator("#explain").click();
+  expect(
+    await page.evaluate(() => Reflect.get(window, "testStream").active),
+  ).toBe(false);
+  await expect(page.locator("#save-map")).toBeEnabled({ timeout: 25000 });
+  await page.locator("#dismiss").click();
+  expect(
+    await page
+      .locator("#experiment canvas")
+      .first()
+      .evaluate(
+        (c) =>
+          (c as HTMLCanvasElement)
+            .getContext("2d")!
+            .getImageData(200, 200, 1, 1).data[3],
+      ),
+  ).toEqual(0);
+  await expect(page.locator("#modern")).toHaveText("Stopped");
+  await page.locator("#demo").click();
+  await expect(page.locator("#modern")).toHaveText("Happy");
+});

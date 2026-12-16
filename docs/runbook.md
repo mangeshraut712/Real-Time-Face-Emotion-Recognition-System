@@ -4,9 +4,10 @@
 
 1. From a fresh checkout use Node 24, run `npm ci && npm run build && npm run preview`, then open the printed local address. The first model load transfers roughly 20 MB uncompressed. **Demo 1** should produce one face, a box, five points and seven scores.
 2. Switch to **Compare models** and advance to **Demo 2**. Read the purple 2026 scores and orange 2020 scores. Explain why a change in the winning label is evidence of disagreement only.
-3. Open a blank PNG or a two-person image with permission. Check that there is no score. Return to the demo with **Reset**.
-4. For a hardware check, use your own camera with one consenting adult. Start, move slightly, turn away, return, then stop. Check that the camera indicator clears. Repeat while hiding the tab. Test denial separately. Automated tests use a synthetic video stream so that they need no physical device.
-5. Export the observations before resetting. The labels array supplies vector order. Elapsed times are relative to source selection. Inference time excludes first model load, bitmap creation and drawing. The chart shows maxima, which can come from different classes on different frames.
+3. Open the [occlusion experiment](https://mangeshraut712.github.io/Real-Time-Face-Emotion-Recognition-System/#experiment) in a fresh tab. Verify mask 62 on Demo 2 with Happy selected. Try **Next label flip**, change the label and export the 81 paired results. See the [expected results](study/engineering-audit.md#occlusion-experiment).
+4. Open a blank PNG or a two-person image with permission. Check that there is no score. Return to the demo with **Reset**.
+5. For a hardware check, use your own camera with one consenting adult. Start, move slightly, turn away, return, then stop. Check that the camera indicator clears. Repeat while hiding the tab. Test denial separately. Automated tests use a synthetic video stream so that they need no physical device.
+6. Export the observations before resetting. The labels array supplies vector order. Elapsed times are relative to source selection. Inference time excludes first model load, bitmap creation and drawing. The chart shows maxima, which can come from different classes on different frames.
 
 ## Release checklist
 
@@ -14,7 +15,7 @@
 - The **browser-release** job produces the **expression-lab** artifact. Upload the contents of `dist/` together to any static HTTPS host. Leave `assets/`, `licenses/`, `weights/`, both WebPs and the SVG beside `index.html`. No environment variables or server functions are required. Do not deploy the checkout, private files or the host-camera Flask service.
 - Use a current browser with WebAssembly SIMD, Worker, OffscreenCanvas and createImageBitmap. Serve WebAssembly as `application/wasm` and ONNX as binary data. A missing model must return a real error instead of a fallback HTML page. Use relative paths and a trailing slash at a project URL. Enable compression. Revalidate HTML and model URLs on release. Only the generated hashed assets are immutable.
 - [Camera access](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia) requires localhost or HTTPS and permission. Use a top-level tab. Inspect the network panel for local GET requests and verify that images do not leave the browser. A direct file URL cannot reliably load a worker or models. For a downloaded artifact use `python3 -m http.server 8080 --bind 127.0.0.1` inside the extracted folder and open http://127.0.0.1:8080/.
-- Keep the previous artifact for rollback. Replace the whole directory together if the sample, subpath, camera, WASM or export checks fail. The repository workflow builds a package without publishing a live site.
+- Keep the previous artifact for rollback. Replace the whole directory together if the sample, subpath, camera, WASM or export checks fail. CI produces the package. Publish the complete build separately to the root of the gh-pages branch with a .nojekyll file. Verify the home page and the #experiment link after GitHub Pages finishes deploying.
 
 ## Reproduce the December study
 
