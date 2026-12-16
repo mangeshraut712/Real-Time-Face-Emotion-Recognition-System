@@ -33,6 +33,22 @@ import numpy as np
 import pytest
 
 
+@pytest.mark.parametrize("v2", [False, True])
+@pytest.mark.parametrize("shape", [(), (16, 16, 1)])
+def test_preprocess_input_returns_float32_array_without_mutating_pixels(v2, shape):
+    pixels = np.arange(np.prod(shape, dtype=int), dtype=np.uint8).reshape(shape)
+    original = pixels.copy()
+    output = preprocess_input(pixels, v2=v2)
+    expected = original.astype(np.float32) / 255.0
+    if v2:
+        expected = (expected - 0.5) * 2.0
+    assert isinstance(output, np.ndarray)
+    assert output.dtype == np.float32
+    assert output.shape == pixels.shape
+    np.testing.assert_allclose(output, expected)
+    np.testing.assert_array_equal(pixels, original)
+
+
 def test_preprocess_input_v2():
     x = np.array([0.0, 127.5, 255.0], dtype=np.float32)
     out = preprocess_input(x, v2=True)
