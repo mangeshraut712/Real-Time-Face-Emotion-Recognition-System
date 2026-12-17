@@ -1,4 +1,4 @@
-# Real Time Face Emotion Recognition System
+# Expression Lab
 
 **[Open the live website ↗](https://mangeshraut712.github.io/Real-Time-Face-Emotion-Recognition-System/)** · **[Try the heatmaps ↗](https://mangeshraut712.github.io/Real-Time-Face-Emotion-Recognition-System/#experiment)** · [2020 vs 2026](#2020-vs-2026) · [Test results](#test-results) · [Run locally](#run-locally) · [Project resources](#project-resources)
 
@@ -9,6 +9,10 @@
 **What changes the prediction?** [Open Demo 2 with heatmaps](https://mangeshraut712.github.io/Real-Time-Face-Emotion-Recognition-System/#experiment). Hiding one patch beside the mouth drops MobileFaceNet’s Happy score from **98.04% to 5.51%**. Its leading label changes to Neutral. The older model already ranked Neutral first. Drag the mask, choose another label or jump to the next change. [Inspect all 81 trials](docs/study/engineering-audit.md#occlusion-experiment).
 
 **Benchmark at a glance.** On 3,589 FER2013 images, the browser’s newer pipeline scored **52.35%** accuracy against **47.81%** for the earlier model. On whole crops without alignment, the earlier model led. [See why the ranking changes](#test-results).
+
+Select the same input for both models and compare their scores. Predictions describe model outputs and cannot establish how a person feels.
+
+[Comparison script](scripts/compare.py) · [Engineering notes](docs/engineering.md) · [Runbook](docs/runbook.md)
 
 ## Try the live demo
 
