@@ -153,3 +153,5 @@ npm run test:browser
 The [engineering review](docs/study/engineering-audit.md) traces the archived model, the activity prototype’s 16-frame window and the new code. The original group included Shriraj Hagawane, Pradip Kakade, Mangesh Raut and Tejas Gosavi, guided by Prof. Dr. Makarand Shahade. The archived manual credits [Omar's example](https://github.com/omar178/Emotion-recognition) and [Octavio Arriaga's project](https://github.com/oarriaga/face_classification). The newer detector and classifier come from [OpenCV Zoo](https://github.com/opencv/opencv_zoo). The browser uses [ONNX Runtime Web](https://onnxruntime.ai/docs/get-started/with-javascript/web.html). The two synthetic portraits were generated with OpenAI image generation.
 
 Original code is [MIT licensed](LICENSE). See the [model notices](lab/public/weights/NOTICE.txt) and [dependency licenses](lab/public/licenses/) for separate terms.
+
+[Repository guide](REPOSITORY_GUIDE.md) · [Contributing](CONTRIBUTING.md) · [Agent instructions](AGENTS.md)
