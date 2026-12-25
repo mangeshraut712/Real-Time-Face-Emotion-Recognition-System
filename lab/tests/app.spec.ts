@@ -168,6 +168,9 @@ test("benchmark changes protocols and identifies recall gaps", async ({
 }) => {
   await page.goto("/");
   await page.locator("#about").click();
+  await expect(
+    page.getByRole("dialog", { name: "Project notes", exact: true }),
+  ).toBeVisible();
   const first = page.locator("#metrics tbody tr").first();
   await expect(first).toContainText("52.35%");
   await page.locator("#protocol").selectOption({ index: 2 });
